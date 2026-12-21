@@ -1,0 +1,6 @@
+node_modules/
+.expo/
+nghe-nhac/ios/
+nghe-nhac/android/
+*.ipa
+*.mp3
