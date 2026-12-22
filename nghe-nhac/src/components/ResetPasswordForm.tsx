@@ -197,6 +197,7 @@ export function ResetPasswordForm({ startEmail, onClose }: ResetPasswordFormProp
           placeholder="Mã số trong thư"
           accessibilityLabel="Mã số trong thư"
           keyboardType="number-pad"
+          inputAccessoryViewButtonLabel="Xong" // iPhone number pads have no key for it
           autoComplete="one-time-code"
           maxLength={10}
           returnKeyType="done"

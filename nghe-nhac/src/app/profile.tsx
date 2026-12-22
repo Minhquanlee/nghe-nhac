@@ -102,6 +102,7 @@ function ProfileForm({ account }: { account: Account }) {
           onChangeText={setPhone}
           placeholder="Không bắt buộc"
           keyboardType="phone-pad"
+          inputAccessoryViewButtonLabel="Xong" // iPhone number pads have no key for it
           autoComplete="tel"
           canClear
           maxLength={20}
