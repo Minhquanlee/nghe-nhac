@@ -30,7 +30,7 @@ Cần một máy tính Windows, cáp nối iPhone và một Apple ID. Lần đ�
 1. Cài **iTunes** và **iCloud** tải từ trang của Apple, không dùng bản trong Microsoft Store:
    - iTunes: https://www.apple.com/itunes/download/win64
    - iCloud: https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe
-2. Cài **Sideloadly** từ https://sideloadly.io
+2. Cài **Sideloadly**: https://sideloadly.io/SideloadlySetup64.exe. Nếu tải từ trang chủ https://sideloadly.io thì nhìn kỹ tên file, vì trang đó có cả nút tải iTunes và iCloud.
 
 ### Cài app
 
