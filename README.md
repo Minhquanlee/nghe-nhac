@@ -14,7 +14,7 @@ App nghe nhạc cho iPhone và Android, kèm bản web. Bạn thêm file MP3 ho�
 - Album: tự xếp theo thông tin trong file, hoặc tự tạo và sắp xếp.
 - Hẹn giờ đi ngủ: nhạc nhỏ dần rồi dừng.
 - Sửa tên bài, đổi ảnh bìa. Màn hình phát nhạc đổi màu theo ảnh bìa.
-- Kho online (không bắt buộc): đăng nhập để nghe online, tải về và dùng chung nhạc trên nhiều máy.
+- Kho online (không bắt buộc): đăng nhập để nghe online, tải về và dùng chung nhạc trên nhiều máy. Có hồ sơ với ảnh và tên của bạn; quên mật khẩu thì lấy lại bằng mã gửi về email.
 - Bản web: đăng nhập cùng tài khoản để nghe trên trình duyệt, kéo thả nhạc từ máy tính vào là bài hiện trên điện thoại.
 
 Trong repo này không có file nhạc nào. Nhạc của mỗi tài khoản chỉ tài khoản đó mở được.

@@ -1,6 +1,6 @@
 # Hướng dẫn tạo kho nhạc online (Supabase)
 
-**Kho của LSR MUSIC đã tạo xong ngày 22/12/2026.** Bạn chỉ còn một việc: [tắt đăng ký mới](#sau-khi-bạn-đã-đăng-ký-tài-khoản-trong-app) sau khi đã có tài khoản trong app. Bước 1 đến 4 dành cho lúc cần tạo một kho khác: làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
+**Kho của LSR MUSIC đã tạo xong ngày 22/12/2026.** Bạn còn hai việc: [cài phần gửi mã quên mật khẩu](#gửi-mã-quên-mật-khẩu), và [tắt đăng ký mới](#sau-khi-bạn-đã-đăng-ký-tài-khoản-trong-app) sau khi đã có tài khoản trong app. Bước 1 đến 4 dành cho lúc cần tạo một kho khác: làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
 
 Có hai loại tài khoản khác nhau:
 
@@ -56,6 +56,37 @@ Nên tắt đăng ký mới để người lạ không dùng ké kho của bạn
 | 50 MB mỗi file | Bài dài hơn mức này chỉ nằm trong máy |
 | Tự tạm dừng sau 1 tuần không dùng | Vào https://supabase.com/dashboard, chọn dự án rồi bấm nút khôi phục. Nhạc không mất |
 
-## Quên mật khẩu trong app
+## Gửi mã quên mật khẩu
 
-App chưa có nút quên mật khẩu, nên hãy lưu mật khẩu ở chỗ chắc chắn. Nếu lỡ quên, bạn vẫn đặt lại được từ trang quản trị Supabase vì bạn là chủ dự án. Khi đó hãy hỏi Claude cách làm, đừng tạo tài khoản mới.
+Trong app, bấm **Đăng nhập → Quên mật khẩu?**, nhập email, app gửi một mã số về email đó để đặt mật khẩu mới. Muốn thư gửi được, kho cần một hộp thư để gửi đi. Dùng Gmail của bạn là miễn phí, làm một lần, khoảng 5 phút trên máy tính.
+
+**1. Tạo mật khẩu ứng dụng trong Gmail**
+
+Đây là mật khẩu riêng chỉ để gửi thư, không phải mật khẩu Gmail của bạn. Tài khoản Google phải bật Xác minh 2 bước trước.
+
+1. Mở https://myaccount.google.com/apppasswords
+2. Đặt tên `LSR MUSIC`, bấm **Tạo**, rồi chép 16 chữ hiện ra. Đừng gửi 16 chữ này cho ai.
+
+**2. Điền vào Supabase**
+
+1. Mở https://supabase.com/dashboard/project/_/auth/smtp và bật **Enable custom SMTP**.
+2. Điền:
+   - **Sender email:** địa chỉ Gmail của bạn
+   - **Sender name:** `LSR MUSIC`
+   - **Host:** `smtp.gmail.com`
+   - **Port:** `465`
+   - **Username:** địa chỉ Gmail của bạn
+   - **Password:** 16 chữ vừa chép, bỏ khoảng trắng
+3. Bấm **Save**.
+
+**3. Đổi mẫu thư để có mã số**
+
+1. Mở https://supabase.com/dashboard/project/_/auth/templates và chọn **Reset password**.
+2. **Subject:** `Mã đặt mật khẩu mới LSR MUSIC`
+3. **Body:** dán toàn bộ file `supabase/thu-quen-mat-khau.html`, rồi bấm **Save**.
+
+Phải làm bước 2 trước, vì gói miễn phí không cho đổi mẫu thư khi chưa có hộp thư riêng.
+
+**Không gửi mã qua tin nhắn SMS**, vì dịch vụ nhắn tin nào cũng tính tiền từng tin.
+
+Nguồn: [Supabase, gửi thư](https://supabase.com/docs/guides/auth/auth-smtp), [Supabase, mẫu thư](https://supabase.com/docs/guides/auth/auth-email-templates), [Google, mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833?hl=vi).

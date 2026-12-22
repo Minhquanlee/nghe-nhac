@@ -13,19 +13,19 @@ const describe_ = (facts: Partial<SyncFacts>) => describeSync({ ...idle, ...fact
 
 describe('describeSync', () => {
   it('says that everything is safe', () => {
-    expect(describe_({})).toMatchObject({ tone: 'done', label: 'Tài khoản' });
+    expect(describe_({})).toMatchObject({ tone: 'done', note: null });
     expect(describe_({}).text).toContain('đã được lưu');
   });
 
   it('counts the songs still to send', () => {
     const progress = { title: 'Lạc Trôi', remaining: 9, fraction: 0.2 };
     const status = describe_({ isRunning: true, progress });
-    expect(status).toMatchObject({ tone: 'busy', label: 'Còn 9 bài' });
+    expect(status).toMatchObject({ tone: 'busy', note: 'đang gửi, còn 9 bài' });
     expect(status.text).toContain('Lạc Trôi');
   });
 
-  it('keeps the button quiet during a short check', () => {
-    expect(describe_({ isRunning: true })).toMatchObject({ tone: 'busy', label: 'Tài khoản' });
+  it('keeps the song list quiet during a short check', () => {
+    expect(describe_({ isRunning: true })).toMatchObject({ tone: 'busy', note: null });
   });
 
   it('does not claim to check without a connection', () => {
@@ -37,10 +37,10 @@ describe('describeSync', () => {
   it('tells what songs are waiting for', () => {
     const result = { waiting: 3, rejected: [] };
     const noWifi = describe_({ result, isWifi: false });
-    expect(noWifi).toMatchObject({ tone: 'waiting', label: 'Chờ Wi-Fi' });
+    expect(noWifi).toMatchObject({ tone: 'waiting', note: '3 bài chờ Wi-Fi' });
     expect(noWifi.text).toContain('VPN');
-    expect(describe_({ result, isWifi: false, isOnline: false }).label).toBe('Chờ mạng');
-    expect(describe_({ result, isWifi: false, wifiOnly: false }).label).toBe('Còn 3 bài');
+    expect(describe_({ result, isWifi: false, isOnline: false }).note).toBe('3 bài chờ mạng');
+    expect(describe_({ result, isWifi: false, wifiOnly: false }).note).toBe('3 bài chưa gửi');
   });
 
   it('explains problems, but not a missing connection as one', () => {

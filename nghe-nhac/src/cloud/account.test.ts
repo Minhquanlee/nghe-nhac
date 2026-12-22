@@ -6,9 +6,11 @@ import { makeSong } from '@/db/__fixtures__/makeSong';
 import { getAllAlbums, saveAlbum } from '@/db/albumsRepo';
 import { addDeletion, getDeletions } from '@/db/deletionsRepo';
 import { migrate } from '@/db/migrate';
+import { setSetting } from '@/db/settingsRepo';
 import { insertSong } from '@/db/songsRepo';
 import { deleteLibraryFile } from '@/library/files';
 import { stopIfStreaming } from '@/player/engine';
+import { makeAccount } from '@/stores/__fixtures__/makeAccount';
 import { useAccountStore } from '@/stores/accountStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 
@@ -35,15 +37,21 @@ const mockAuth = {
 
 jest.mock('expo-crypto', () => ({}));
 jest.mock('@/db/database', () => ({ getDatabase: async () => mockDatabase }));
-jest.mock('@/library/files', () => ({ deleteLibraryFile: jest.fn() }));
+jest.mock('@/library/files', () => ({
+  deleteLibraryFile: jest.fn(),
+  libraryFileExists: () => false,
+}));
 jest.mock('@/library/importer', () => ({}));
 jest.mock('@/player/engine', () => ({ stopIfStreaming: jest.fn() }));
-jest.mock('./client', () => ({ getSupabase: () => ({ auth: mockAuth }) }));
+jest.mock('./client', () => ({
+  getSupabase: () => ({ auth: mockAuth }),
+  requireSupabase: () => ({ auth: mockAuth }),
+}));
 jest.mock('./currentCloud', () => ({ streamUrls: { clear: jest.fn() } }));
 jest.mock('./syncRunner', () => ({ requestSync: jest.fn(), stopSync: jest.fn(async () => undefined) }));
 
-const MINE = { id: 'u1', email: 'toi@x.vn' };
-const OTHER = { id: 'u2', email: 'khac@x.vn' };
+const MINE = makeAccount();
+const OTHER = makeAccount({ id: 'u2', email: 'khac@x.vn' });
 const answerFor = (user: object) => ({ data: { user, session: {} }, error: null });
 const account = () => useAccountStore.getState();
 const songIds = () => useLibraryStore.getState().songs.map((song) => song.id).sort();
@@ -63,21 +71,35 @@ beforeEach(async () => {
 });
 
 it('signs up, remembers the account and sends the songs of this phone', async () => {
-  mockAuth.signUp.mockResolvedValue(answerFor(MINE));
-  expect(await signUp('toi@x.vn', 'mat-khau')).toBe('signedIn');
-  expect(account().account).toEqual(MINE);
+  mockAuth.signUp.mockResolvedValue(
+    answerFor({ ...MINE, user_metadata: { display_name: 'Lê Minh Quân' } }),
+  );
+  expect(await signUp('toi@x.vn', 'mat-khau', 'Lê Minh Quân')).toBe('signedIn');
+  expect(mockAuth.signUp).toHaveBeenCalledWith({
+    email: 'toi@x.vn',
+    password: 'mat-khau',
+    options: { data: { display_name: 'Lê Minh Quân' } },
+  });
+  const withName = makeAccount({ profile: { ...MINE.profile, name: 'Lê Minh Quân' } });
+  expect(account().account).toEqual(withName);
   expect(requestSync).toHaveBeenCalled();
 
   useAccountStore.setState({ account: null }); // the app starts again
+  await startAccount();
+  expect(account().account).toEqual(withName);
+});
+
+it('knows an account that was saved before there were profiles', async () => {
+  await setSetting(mockDatabase, 'account', JSON.stringify({ id: 'u1', email: 'toi@x.vn' }));
   await startAccount();
   expect(account().account).toEqual(MINE);
 });
 
 it('explains why signing up or in did not work', async () => {
   mockAuth.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
-  expect(await signUp('toi@x.vn', 'mat-khau')).toBe('confirmEmail');
+  expect(await signUp('toi@x.vn', 'mat-khau', 'Quân')).toBe('confirmEmail');
   mockAuth.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null });
-  await expect(signUp('toi@x.vn', 'mat-khau')).rejects.toThrow('đã có tài khoản');
+  await expect(signUp('toi@x.vn', 'mat-khau', 'Quân')).rejects.toThrow('đã có tài khoản');
   mockAuth.signInWithPassword.mockResolvedValue({ data: {}, error: { code: 'invalid_credentials' } });
   await expect(signIn('toi@x.vn', 'sai')).rejects.toThrow('Sai email hoặc mật khẩu');
   expect(account().account).toBeNull();

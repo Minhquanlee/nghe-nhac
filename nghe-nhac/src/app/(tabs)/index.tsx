@@ -8,6 +8,7 @@ import { PlayAllButtons } from '@/components/PlayAllButtons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchField } from '@/components/SearchField';
 import { SongList } from '@/components/SongList';
+import { SyncNote } from '@/components/SyncNote';
 import { importPickedMusic } from '@/library/importMusic';
 import { HAS_INBOX, INBOX_NAME } from '@/library/inbox';
 import { searchSongs } from '@/library/search';
@@ -36,7 +37,14 @@ export default function SongsScreen() {
     <>
       <ScreenHeader
         title="Bài hát"
-        subtitle={hasSongs ? describeSongs(songs) : undefined}
+        subtitle={
+          hasSongs ? (
+            <>
+              {describeSongs(songs)}
+              <SyncNote />
+            </>
+          ) : undefined
+        }
         accessory={<AccountButton />}
       >
         {hasSongs ? (

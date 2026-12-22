@@ -12,10 +12,11 @@ import { stopIfStreaming } from '@/player/engine';
 import { restoreAccount, setAccount, useAccountStore, type Account } from '@/stores/accountStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 
-import { getSupabase } from './client';
+import { getSupabase, requireSupabase } from './client';
 import { streamUrls } from './currentCloud';
 import { resetDownloads } from './downloads';
-import { CloudError, cloudError } from './messages';
+import { cloudError } from './messages';
+import { readProfile, toMetadata } from './profile';
 import { requestSync, stopSync } from './syncRunner';
 
 /** The account that the songs on this phone were last synced with. */
@@ -45,20 +46,28 @@ export async function startAccount(): Promise<void> {
 }
 
 export async function signIn(email: string, password: string): Promise<SignInOutcome> {
-  const { data, error } = await requireClient().auth.signInWithPassword({ email, password });
+  const { data, error } = await requireSupabase().auth.signInWithPassword({ email, password });
   if (error) {
     throw cloudError(error);
   }
-  return enter(data.user);
+  return enterAccount(data.user);
 }
 
-export async function signUp(email: string, password: string): Promise<SignInOutcome> {
-  const { data, error } = await requireClient().auth.signUp({ email, password });
+export async function signUp(
+  email: string,
+  password: string,
+  name: string,
+): Promise<SignInOutcome> {
+  const { data, error } = await requireSupabase().auth.signUp({
+    email,
+    password,
+    options: { data: toMetadata({ name }) },
+  });
   if (error) {
     throw cloudError(error);
   }
   if (data.session && data.user) {
-    return enter(data.user);
+    return enterAccount(data.user);
   }
   // Without a session the address must be confirmed first. Supabase hides that an address is
   // taken; the only sign is a user without identities.
@@ -94,8 +103,14 @@ export async function cancelSignIn(): Promise<void> {
   await getSupabase()?.auth.signOut({ scope: 'local' });
 }
 
-async function enter(user: User): Promise<SignInOutcome> {
-  const account = { id: user.id, email: user.email ?? '' };
+/** Goes on after Supabase has let somebody in. */
+export async function enterAccount(user: User): Promise<SignInOutcome> {
+  const account: Account = {
+    id: user.id,
+    email: user.email ?? '',
+    profile: readProfile(user.user_metadata),
+    avatarPath: null, // fetched by the first sync
+  };
   const owner = await getSetting(await getDatabase(), OWNER_KEY);
   const hasSongs = useLibraryStore.getState().songs.length > 0;
   if (hasSongs && owner !== null && owner !== account.id) {
@@ -151,12 +166,4 @@ async function forgetOnlineOnlySongs(): Promise<void> {
       }
     }
   }
-}
-
-function requireClient() {
-  const client = getSupabase();
-  if (!client) {
-    throw new CloudError('other', 'App chưa được nối với kho nhạc online.');
-  }
-  return client;
 }

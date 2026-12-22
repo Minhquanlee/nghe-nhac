@@ -1,54 +1,73 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { shownName } from '@/cloud/profile';
 import type { SyncStatus } from '@/cloud/syncStatus';
-import { useAccountStore } from '@/stores/accountStore';
-import { useSyncStore } from '@/stores/syncStore';
+import { useAccountStore, type Account } from '@/stores/accountStore';
 import { colors, radius } from '@/theme';
 import { selectionFeedback } from '@/utils/haptics';
 
-import type { IconName } from './IconButton';
+import { Avatar } from './Avatar';
 import { PressableScale } from './PressableScale';
 import { useSyncStatus } from './useSyncStatus';
 
-const ICONS: Record<SyncStatus['tone'], IconName> = {
-  done: 'person-circle-outline',
-  busy: 'person-circle-outline',
-  waiting: 'cloud-upload-outline',
-  problem: 'alert-circle-outline',
-};
+const AVATAR_SIZE = 28;
 
-/** Pill beside the title of the song list: sign in, or see what the online library is doing. */
+/** Pill beside the title of the song list: who is signed in, or the way to do so. */
 export function AccountButton() {
-  const isSignedIn = useAccountStore((state) => state.account !== null);
-  const isSending = useSyncStore((state) => state.progress !== null);
+  const account = useAccountStore((state) => state.account);
   const status = useSyncStatus();
-  const label = isSignedIn ? status.label : 'Đăng nhập';
-  const color = isSignedIn && status.tone === 'problem' ? colors.warning : colors.primary;
 
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={isSignedIn ? `Tài khoản. ${status.text}` : 'Đăng nhập hoặc đăng ký'}
+      accessibilityLabel={
+        account
+          ? `Tài khoản của ${shownName(account)}. ${status.text}`
+          : 'Đăng nhập hoặc đăng ký'
+      }
       onPress={() => {
         selectionFeedback();
         router.navigate('/account');
       }}
       hitSlop={8}
-      style={styles.pill}
+      containerStyle={styles.container}
+      style={[styles.pill, account && styles.signedIn]}
     >
-      {isSignedIn && isSending ? (
-        <ActivityIndicator size="small" color={color} style={styles.spinner} />
+      {account ? (
+        <Picture account={account} status={status} />
       ) : (
-        <Ionicons name={isSignedIn ? ICONS[status.tone] : ICONS.done} size={20} color={color} />
+        <Ionicons name="person-circle-outline" size={20} color={colors.primary} />
       )}
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      <Text style={styles.label} numberOfLines={1}>
+        {account ? shownName(account) : 'Đăng nhập'}
+      </Text>
     </PressableScale>
   );
 }
 
+/** The user's picture, with a sign when songs are on their way or something is wrong. */
+function Picture({ account, status }: { account: Account; status: SyncStatus }) {
+  const isProblem = status.tone === 'problem';
+  return (
+    <View>
+      <Avatar account={account} size={AVATAR_SIZE} />
+      {isProblem || status.note ? (
+        <View style={[styles.sign, isProblem && styles.problem]}>
+          <Ionicons name={isProblem ? 'alert' : 'arrow-up'} size={9} color={colors.onPrimary} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  container: {
+    // A long name is cut off before the title of the screen has to make room.
+    flexShrink: 20,
+    maxWidth: 200,
+  },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,13 +80,31 @@ const styles = StyleSheet.create({
     paddingRight: 14,
     paddingVertical: 6,
   },
-  spinner: {
-    width: 20,
-    height: 20,
+  signedIn: {
+    gap: 8,
+    paddingLeft: 4,
+    paddingVertical: 4,
   },
   label: {
+    flexShrink: 1,
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '700',
-    fontVariant: ['tabular-nums'],
+  },
+  sign: {
+    position: 'absolute',
+    right: -3,
+    bottom: -2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.primary,
+    borderWidth: 1.5,
+    borderColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  problem: {
+    backgroundColor: colors.warning,
   },
 });

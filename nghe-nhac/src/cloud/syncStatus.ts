@@ -13,13 +13,11 @@ export interface SyncFacts {
 
 export interface SyncStatus {
   tone: 'done' | 'busy' | 'waiting' | 'problem';
-  /** A few words for the button on the song list. */
-  label: string;
+  /** A few words for the song list, or null when all is well there. */
+  note: string | null;
   /** The whole story for the account screen. */
   text: string;
 }
-
-const QUIET_LABEL = 'Tài khoản';
 
 /** Puts the state of the online library into words. */
 export function describeSync(facts: SyncFacts): SyncStatus {
@@ -28,12 +26,12 @@ export function describeSync(facts: SyncFacts): SyncStatus {
     const { title, remaining } = progress;
     return {
       tone: 'busy',
-      label: `Còn ${remaining} bài`,
+      note: `đang gửi, còn ${remaining} bài`,
       text: `Đang gửi “${title}” lên kho online. Còn ${remaining} bài, hãy giữ app mở.`,
     };
   }
   if (facts.isRunning && facts.isOnline) {
-    return { tone: 'busy', label: QUIET_LABEL, text: 'Đang kiểm tra kho online…' };
+    return { tone: 'busy', note: null, text: 'Đang kiểm tra kho online…' };
   }
   if (result && result.waiting > 0) {
     return { tone: 'waiting', ...describeWaiting(result.waiting, facts) };
@@ -41,41 +39,41 @@ export function describeSync(facts: SyncFacts): SyncStatus {
   if (!facts.isOnline) {
     return {
       tone: 'waiting',
-      label: QUIET_LABEL,
+      note: null,
       text: 'Đang không có mạng. Có mạng lại là app tự đồng bộ.',
     };
   }
   if (error) {
-    return { tone: 'problem', label: QUIET_LABEL, text: error };
+    return { tone: 'problem', note: null, text: error };
   }
   if (!result) {
-    return { tone: 'waiting', label: QUIET_LABEL, text: 'Chưa đồng bộ với kho online.' };
+    return { tone: 'waiting', note: null, text: 'Chưa đồng bộ với kho online.' };
   }
   if (result.rejected.length > 0) {
     return {
       tone: 'problem',
-      label: QUIET_LABEL,
+      note: null,
       text: `${result.rejected.length} bài chưa gửi lên kho online được. Các bài này vẫn ở trong máy.`,
     };
   }
   return {
     tone: 'done',
-    label: QUIET_LABEL,
+    note: null,
     text: 'Nhạc, album, bài yêu thích và lời đã được lưu trên kho online.',
   };
 }
 
-function describeWaiting(count: number, facts: SyncFacts): Pick<SyncStatus, 'label' | 'text'> {
+function describeWaiting(count: number, facts: SyncFacts): Pick<SyncStatus, 'note' | 'text'> {
   if (!facts.isOnline) {
-    return { label: 'Chờ mạng', text: `Còn ${count} bài sẽ được gửi lên khi có mạng.` };
+    return { note: `${count} bài chờ mạng`, text: `Còn ${count} bài sẽ được gửi lên khi có mạng.` };
   }
   if (facts.wifiOnly && !facts.isWifi) {
     return {
-      label: 'Chờ Wi-Fi',
+      note: `${count} bài chờ Wi-Fi`,
       text:
         `Còn ${count} bài sẽ được gửi lên khi có Wi-Fi. ` +
         'Muốn gửi ngay (hoặc đang dùng VPN), hãy tắt “Chỉ gửi nhạc khi có Wi-Fi”.',
     };
   }
-  return { label: `Còn ${count} bài`, text: `Còn ${count} bài chưa gửi lên kho online.` };
+  return { note: `${count} bài chưa gửi`, text: `Còn ${count} bài chưa gửi lên kho online.` };
 }

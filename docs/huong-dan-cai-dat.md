@@ -62,9 +62,10 @@ Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết 
 
 ## Dùng chung nhạc trên nhiều máy
 
-1. Trong app, bấm **Đăng nhập** ở góc trên, chọn **Đăng ký**, nhập email và mật khẩu bạn tự đặt. App chưa có nút quên mật khẩu nên hãy lưu mật khẩu lại.
+1. Trong app, bấm **Đăng nhập** ở góc trên, chọn **Đăng ký**, nhập tên, email và mật khẩu bạn tự đặt. Hãy dùng email thật: nếu quên mật khẩu, bấm **Quên mật khẩu?** là app gửi mã số về email đó để đặt mật khẩu mới.
 2. App tự gửi nhạc lên kho online khi có Wi-Fi.
 3. Trên máy khác, cài app rồi đăng nhập đúng tài khoản đó. Bấm vào bài để nghe online, bấm nút tải về để nghe khi không có mạng.
+4. Muốn đổi ảnh đại diện, tên, ngày sinh hoặc số điện thoại: bấm vào tên của bạn ở góc trên, rồi bấm **Sửa hồ sơ**. Đổi ở một máy thì các máy khác thấy theo.
 
 Kho online miễn phí chứa khoảng 200 bài. Giới hạn chi tiết: [huong-dan-supabase.md](plans/huong-dan-supabase.md).
 

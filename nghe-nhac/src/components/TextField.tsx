@@ -13,7 +13,7 @@ import { colors, radius } from '@/theme';
 import { ClearButton } from './ClearButton';
 import type { IconName } from './IconButton';
 
-interface TextFieldProps extends Omit<TextInputProps, 'style' | 'children'> {
+export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'children'> {
   icon: IconName;
   ref?: Ref<TextInputInstance>;
   /** Offers a button that empties the field. */

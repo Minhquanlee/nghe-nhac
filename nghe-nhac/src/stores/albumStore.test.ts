@@ -7,6 +7,7 @@ import { getAllAlbums, saveAlbum } from '@/db/albumsRepo';
 import { getDeletions } from '@/db/deletionsRepo';
 import { migrate } from '@/db/migrate';
 
+import { makeAccount } from './__fixtures__/makeAccount';
 import { useAccountStore } from './accountStore';
 import { findAlbum, toggleInAlbum, useAlbumStore } from './albumStore';
 
@@ -72,7 +73,7 @@ it('removes an album, and notes that for the online library when signed in', asy
   expect(store().albums).toEqual([]);
   expect(await getDeletions(mockDatabase)).toEqual([]);
 
-  useAccountStore.setState({ account: { id: 'u', email: 'u@x.vn' } });
+  useAccountStore.setState({ account: makeAccount() });
   await store().createAlbum('Đi đường');
   await store().removeAlbum(id);
   expect(await getDeletions(mockDatabase)).toMatchObject([{ id }]);

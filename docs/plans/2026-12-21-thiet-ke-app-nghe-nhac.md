@@ -403,7 +403,10 @@ Chi tiết từng task ở [kế hoạch triển khai](2026-12-21-ke-hoach-trien
 
 Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa chỉ nằm ở `nghe-nhac/.env`. Không đăng nhập thì app vẫn chạy như cũ với nhạc trong máy.
 
-- **Tài khoản:** đăng ký, đăng nhập bằng email và mật khẩu, nút ở góc trên tab Bài hát. Phiên đăng nhập lưu trong máy, mất mạng vẫn nhớ.
+- **Tài khoản:** đăng ký bằng tên, email và mật khẩu; nút ở góc trên tab Bài hát hiện ảnh và tên của bạn. Phiên đăng nhập lưu trong máy, mất mạng vẫn nhớ.
+- **Hồ sơ:** ảnh, tên, ngày sinh, số điện thoại (`src/app/profile.tsx`). Các thông tin này nằm trong `user_metadata` của tài khoản Supabase nên không cần thêm bảng; ảnh nằm trong thư mục riêng của tài khoản, cạnh ảnh bìa. Sửa hồ sơ cần có mạng; máy khác thấy theo ở lần đồng bộ kế tiếp. Tài khoản chưa đặt tên thì hiện phần đầu của email.
+- **Quên mật khẩu:** app gửi mã số về email, nhập đúng mã thì đặt mật khẩu mới và vào luôn (`src/cloud/passwordReset.ts`). Dùng mã thay cho đường dẫn, vì đường dẫn phải mở đúng app trên đúng máy. Kho cần một hộp thư để gửi: [cách cài](huong-dan-supabase.md#gửi-mã-quên-mật-khẩu). Không gửi mã qua SMS vì dịch vụ nào cũng tính tiền từng tin.
+- **Số bài đang gửi** hiện ở dòng dưới chữ "Bài hát", vì nút tài khoản nay dành cho tên.
 - **Gửi lên:** app tự gửi file nhạc, ảnh bìa, tên, tim và lời. Mặc định chỉ gửi khi có Wi-Fi, tắt được ở màn hình tài khoản. Bài chỉ hiện trên kho khi file đã lên xong.
 - **Máy khác:** đăng nhập là thấy cả danh sách. Bấm bài thì nghe online qua đường dẫn riêng có thời hạn; nút tải về để nghe khi không có mạng. Mất mạng thì bài chưa tải hiện mờ.
 - **Cùng một file thêm trên hai máy** (trùng tên file gốc và dung lượng) thì gộp thành một bài.
@@ -411,7 +414,7 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - **Đăng xuất:** bài đã có file trong máy ở lại, bài chỉ có trên kho rời danh sách; đăng nhập lại là có lại.
 - **Bảo mật:** `supabase/schema.sql` bật RLS cho bảng và file, mỗi tài khoản chỉ chạm được dữ liệu của mình (đã thử trên kho thật). App chỉ chứa khóa publishable, loại khóa được phép công khai; workflow dựng app dừng lại nếu thấy khóa bí mật.
 - **Giới hạn gói miễn phí:** 1 GB (khoảng 200 bài), tải xuống 5 GB mỗi tháng, 50 MB mỗi file, tự tạm dừng sau 1 tuần không dùng. Cách tạo kho: [huong-dan-supabase.md](huong-dan-supabase.md).
-- **Chưa có:** đặt lại mật khẩu trong app, nhớ hàng chờ tải về sau khi tắt app.
+- **Chưa có:** nhớ hàng chờ tải về sau khi tắt app.
 
 ### Bản cài cho Android và iPhone (22/12/2026)
 
@@ -452,6 +455,8 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - Giới hạn GitHub Actions (máy macOS miễn phí cho repo công khai): https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - Bản web, Expo Hosting và hạn mức: https://docs.expo.dev/eas/hosting/introduction/ và https://expo.dev/pricing
 - GitHub Pages không hợp với trang có mật khẩu: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- Gửi thư qua Supabase (hạn mức, hộp thư riêng, mẫu thư): https://supabase.com/docs/guides/auth/auth-smtp và https://supabase.com/docs/guides/auth/auth-email-templates
+- Giá một tin nhắn SMS tới Việt Nam: https://www.twilio.com/en-us/sms/pricing/vn
 - Expo SDK 58: https://expo.dev/changelog/sdk-58
 - Cấu hình build EAS (`eas.json`): https://docs.expo.dev/build/eas-json/
 - Web app trên iPhone mất tiếng khi khóa màn hình: https://developer.apple.com/forums/thread/762582 và https://bugs.webkit.org/show_bug.cgi?id=198277

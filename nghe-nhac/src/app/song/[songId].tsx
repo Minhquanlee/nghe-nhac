@@ -4,8 +4,8 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
+import { LabeledField } from '@/components/LabeledField';
 import { ModalScreen } from '@/components/ModalScreen';
-import { TextField } from '@/components/TextField';
 import type { Song } from '@/db/songsRepo';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { searchAgainAfterRename } from '@/stores/lyricsStore';
@@ -53,39 +53,33 @@ function NameForm({ song }: { song: Song }) {
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.field}>
-        <Text style={styles.label}>Tên bài hát</Text>
-        <TextField
-          icon="musical-note-outline"
-          value={title}
-          onChangeText={setTitle}
-          onSubmitEditing={() => artistRef.current?.focus()}
-          accessibilityLabel="Tên bài hát"
-          placeholder="Nhập tên bài hát"
-          autoFocus
-          autoCapitalize="words"
-          autoCorrect={false}
-          canClear
-          returnKeyType="next"
-          submitBehavior="submit"
-        />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>Ca sĩ</Text>
-        <TextField
-          ref={artistRef}
-          icon="person-outline"
-          value={artist}
-          onChangeText={setArtist}
-          onSubmitEditing={() => void save()}
-          accessibilityLabel="Ca sĩ"
-          placeholder={UNKNOWN_ARTIST}
-          autoCapitalize="words"
-          autoCorrect={false}
-          canClear
-          returnKeyType="done"
-        />
-      </View>
+      <LabeledField
+        label="Tên bài hát"
+        icon="musical-note-outline"
+        value={title}
+        onChangeText={setTitle}
+        onSubmitEditing={() => artistRef.current?.focus()}
+        placeholder="Nhập tên bài hát"
+        autoFocus
+        autoCapitalize="words"
+        autoCorrect={false}
+        canClear
+        returnKeyType="next"
+        submitBehavior="submit"
+      />
+      <LabeledField
+        label="Ca sĩ"
+        ref={artistRef}
+        icon="person-outline"
+        value={artist}
+        onChangeText={setArtist}
+        onSubmitEditing={() => void save()}
+        placeholder={UNKNOWN_ARTIST}
+        autoCapitalize="words"
+        autoCorrect={false}
+        canClear
+        returnKeyType="done"
+      />
       <Text style={styles.fileName}>File gốc: {song.originalName}</Text>
       <View style={styles.actions}>
         <ActionButton
@@ -110,14 +104,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 24,
-  },
-  field: {
-    gap: 6,
-  },
-  label: {
-    color: colors.textSecondary,
-    fontSize: 14,
-    fontWeight: '600',
   },
   fileName: {
     color: colors.textSecondary,

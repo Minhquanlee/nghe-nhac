@@ -18,6 +18,8 @@ const OFFLINE =
 const SIGNED_OUT = 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
 const NOT_SET_UP =
   'Kho nhạc chưa có đủ bảng dữ liệu. Hãy chạy file schema.sql trong Supabase (mục SQL Editor).';
+const MAIL_NOT_SET_UP =
+  'Kho nhạc chưa gửi được thư tới email này. Chủ kho cần cài phần gửi thư trong Supabase, xem mục "Gửi mã quên mật khẩu" trong hướng dẫn.';
 
 /** By error code, from the Supabase docs. */
 const BY_CODE: Record<string, string> = {
@@ -29,10 +31,9 @@ const BY_CODE: Record<string, string> = {
   validation_failed: 'Email không đúng. Hãy kiểm tra lại.',
   email_not_confirmed:
     'Email chưa được xác nhận. Hãy mở thư xác nhận trong hộp thư rồi đăng nhập lại.',
-  email_address_not_authorized:
-    'Supabase không gửi được thư xác nhận tới email này. Hãy tắt "Confirm email" trong Supabase rồi thử lại.',
-  over_email_send_rate_limit:
-    'Đã gửi quá nhiều thư xác nhận. Hãy tắt "Confirm email" trong Supabase, hoặc đợi một giờ.',
+  email_address_not_authorized: MAIL_NOT_SET_UP,
+  over_email_send_rate_limit: 'Đã gửi quá nhiều thư. Hãy đợi một lúc rồi thử lại.',
+  otp_expired: 'Mã không đúng hoặc đã hết hạn. Hãy xem lại thư mới nhất, hoặc gửi lại mã.',
   over_request_rate_limit: 'Bạn thử quá nhiều lần. Đợi vài phút rồi thử lại.',
   signup_disabled: 'Kho nhạc đang tắt đăng ký tài khoản mới. Bật lại trong Supabase nếu cần.',
   email_provider_disabled:
@@ -51,6 +52,8 @@ const BY_STATUS: Record<number, string> = {
 const SIGNED_OUT_CODES = new Set(['42501', 'PGRST301', 'PGRST303', 'session_not_found']);
 /** Storage answers these when the bucket or its rules from schema.sql are missing. */
 const MISSING_SETUP = /bucket not found|row-level security/i;
+/** The mail server that was entered in Supabase refuses. */
+const MAIL_REFUSED = /error sending .*(email|mail)/i;
 const NETWORK_FAILURE = /network request failed|abort|offline|timed out|connection|could not be found/i;
 
 interface ErrorDetails {
@@ -72,6 +75,9 @@ export function cloudError(error: unknown): CloudError {
   }
   if (MISSING_SETUP.test(message)) {
     return new CloudError('other', NOT_SET_UP);
+  }
+  if (MAIL_REFUSED.test(message)) {
+    return new CloudError('other', MAIL_NOT_SET_UP);
   }
   const sessionRefused = SIGNED_OUT_CODES.has(code) || /\bjwt\b/i.test(message);
   if (status === 401 || sessionRefused || name === 'AuthSessionMissingError') {

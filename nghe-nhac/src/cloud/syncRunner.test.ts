@@ -1,5 +1,6 @@
 import { AppState } from 'react-native';
 
+import { makeAccount } from '@/stores/__fixtures__/makeAccount';
 import { useAccountStore } from '@/stores/accountStore';
 import { useNetworkStore } from '@/stores/networkStore';
 import { resetSyncState, useSyncStore } from '@/stores/syncStore';
@@ -21,6 +22,7 @@ jest.mock('./currentCloud', () => ({
   openCloud: jest.fn((signal: AbortSignal) => ({ signal })),
   prepareStreamUrls: jest.fn(),
 }));
+jest.mock('./myProfile', () => ({ refreshProfile: jest.fn(async () => undefined) }));
 jest.mock('./sync', () => ({ syncLibrary: jest.fn() }));
 
 const mockDatabase = { getAllAsync: async () => [], runAsync: async () => undefined };
@@ -63,7 +65,7 @@ beforeEach(async () => {
   resetSyncState();
   useSyncStore.setState({ wifiOnly: true });
   useNetworkStore.setState({ isOnline: true, isWifi: true });
-  useAccountStore.setState({ account: { id: 'u', email: 'u@x.vn' }, notice: null });
+  useAccountStore.setState({ account: makeAccount(), notice: null });
   await jest.advanceTimersByTimeAsync(5000);
   rounds = [];
 });

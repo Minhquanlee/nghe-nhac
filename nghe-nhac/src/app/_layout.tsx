@@ -78,6 +78,7 @@ export default function RootLayout() {
           <Stack.Screen name="album/add-songs" options={{ presentation: 'modal' }} />
           <Stack.Screen name="album/order" options={{ presentation: 'modal' }} />
           <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
         </Stack>
       ) : startup.kind === 'error' ? (
         <View style={styles.center}>

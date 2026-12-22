@@ -33,6 +33,24 @@ async function chooseCover(
   oldPath: string | null | undefined,
   save: (cover: ChosenCover) => Promise<void>,
 ): Promise<boolean> {
+  const coverPath = `covers/${randomUUID()}.jpg`;
+  if (!(await pickSquarePicture(coverPath, COVER_SIZE))) {
+    return false;
+  }
+  try {
+    await save({ coverPath, color: await extractCoverColor(libraryUri(coverPath)) });
+  } catch (error) {
+    deleteLibraryFile(coverPath);
+    throw error;
+  }
+  if (oldPath) {
+    deleteLibraryFile(oldPath);
+  }
+  return true;
+}
+
+/** Lets the user choose a picture and keeps it as a square. False when the user cancels. */
+export async function pickSquarePicture(path: string, largestSide: number): Promise<boolean> {
   const picked = await launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: true, // the phone's own square crop
@@ -43,24 +61,19 @@ async function chooseCover(
   if (!photo) {
     return false;
   }
-  const coverPath = `covers/${randomUUID()}.jpg`;
   try {
-    await saveSquare(photo.uri, coverPath);
-    await save({ coverPath, color: await extractCoverColor(libraryUri(coverPath)) });
+    await saveSquare(photo.uri, path, largestSide);
   } catch (error) {
-    deleteLibraryFile(coverPath);
+    deleteLibraryFile(path);
     throw error;
   } finally {
     deleteQuietly(new File(photo.uri)); // a copy made for the app
   }
-  if (oldPath) {
-    deleteLibraryFile(oldPath);
-  }
   return true;
 }
 
-/** Saves the middle of a picture as a square cover. */
-async function saveSquare(uri: string, coverPath: string): Promise<void> {
+/** Saves the middle of a picture as a square. */
+async function saveSquare(uri: string, path: string, largestSide: number): Promise<void> {
   const picture = await ImageManipulator.manipulate(uri).renderAsync();
   const side = Math.min(picture.width, picture.height);
   const square = ImageManipulator.manipulate(picture).crop({
@@ -69,10 +82,10 @@ async function saveSquare(uri: string, coverPath: string): Promise<void> {
     width: side,
     height: side,
   });
-  if (side > COVER_SIZE) {
-    square.resize({ width: COVER_SIZE, height: COVER_SIZE });
+  if (side > largestSide) {
+    square.resize({ width: largestSide, height: largestSide });
   }
   const image = await square.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
-  await new File(saved.uri).move(new File(libraryUri(coverPath)));
+  await new File(saved.uri).move(new File(libraryUri(path)));
 }

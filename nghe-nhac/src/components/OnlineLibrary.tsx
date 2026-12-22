@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Paths } from 'expo-file-system';
+import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { signOut } from '@/cloud/account';
 import { cancelAllDownloads, downloadSongs } from '@/cloud/downloads';
+import { shownName } from '@/cloud/profile';
 import { LIBRARY_LIMIT_BYTES, type RejectedSong } from '@/cloud/sync';
 import { requestSync } from '@/cloud/syncRunner';
 import type { SyncStatus } from '@/cloud/syncStatus';
@@ -21,6 +23,7 @@ import { showError } from '@/utils/showError';
 import { formatClock } from '@/utils/time';
 
 import { ActionButton } from './ActionButton';
+import { Avatar } from './Avatar';
 import type { IconName } from './IconButton';
 import { KeepScreenOn } from './KeepScreenOn';
 import { PressableScale } from './PressableScale';
@@ -54,23 +57,44 @@ export function OnlineLibrary({ account }: { account: Account }) {
     <View style={styles.container}>
       {/* iOS stops the app soon after the screen locks, and the songs still waiting with it. */}
       {isSending || isDownloading ? <KeepScreenOn /> : null}
-      <View style={styles.account}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarLetter}>{account.email.charAt(0).toUpperCase()}</Text>
-        </View>
-        <View style={styles.fill}>
-          <Text style={styles.email} numberOfLines={1}>
-            {account.email}
-          </Text>
-          <Text style={styles.secondary}>Đăng nhập máy khác bằng email này là thấy lại đủ nhạc.</Text>
-        </View>
-      </View>
+      <ProfileCard account={account} />
 
       <SyncCard online={online} />
       <DownloadCard missing={missing} />
       {rejected.length > 0 ? <RejectedCard rejected={rejected} /> : null}
       <SignOutButton />
     </View>
+  );
+}
+
+/** Who is signed in, and the way to change it. */
+function ProfileCard({ account }: { account: Account }) {
+  const name = shownName(account);
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`Sửa hồ sơ của ${name}, ${account.email}`}
+      onPress={() => {
+        selectionFeedback();
+        router.navigate('/profile');
+      }}
+      pressedScale={0.98}
+      style={[styles.card, styles.profile]}
+    >
+      <Avatar account={account} size={60} />
+      <View style={styles.fill}>
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.secondary} numberOfLines={1}>
+          {account.email}
+        </Text>
+        <Text style={styles.edit}>
+          {account.profile.name ? 'Sửa hồ sơ' : 'Thêm tên và ảnh của bạn'}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+    </PressableScale>
   );
 }
 
@@ -101,6 +125,10 @@ function SyncCard({ online }: { online: readonly Song[] }) {
         <Text style={[styles.body, styles.fill]}>{status.text}</Text>
       </View>
       {progress ? <ProgressBar fraction={progress.fraction} /> : null}
+
+      <Text style={styles.secondary}>
+        Đăng nhập máy khác bằng email của bạn là thấy lại đủ nhạc.
+      </Text>
 
       <View style={styles.usage}>
         <Text style={styles.secondary}>
@@ -292,28 +320,20 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
   },
-  account: {
+  profile: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
   },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarLetter: {
-    color: colors.onPrimary,
-    fontSize: 22,
+  name: {
+    color: colors.text,
+    fontSize: 19,
     fontWeight: '800',
   },
-  email: {
-    color: colors.text,
-    fontSize: 17,
+  edit: {
+    color: colors.primary,
+    fontSize: 14,
     fontWeight: '700',
+    marginTop: 4,
   },
   card: {
     gap: 14,

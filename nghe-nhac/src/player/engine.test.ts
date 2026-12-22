@@ -2,6 +2,7 @@ import type { AudioPlaylistStatus } from 'expo-audio';
 import { Platform } from 'react-native';
 
 import type { Song } from '@/db/songsRepo';
+import { makeAccount } from '@/stores/__fixtures__/makeAccount';
 import { useAccountStore } from '@/stores/accountStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useNetworkStore } from '@/stores/networkStore';
@@ -279,7 +280,7 @@ beforeEach(async () => {
     currentTime: 0,
   });
   useLibraryStore.setState({ songs });
-  useAccountStore.setState({ account: { id: 'u', email: 'u@x.vn' } });
+  useAccountStore.setState({ account: makeAccount() });
   useNetworkStore.setState({ isOnline: true, isWifi: true });
 });
 

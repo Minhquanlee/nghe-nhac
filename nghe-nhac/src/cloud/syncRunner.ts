@@ -16,6 +16,7 @@ import { onChange } from './changes';
 import { isSessionGone } from './client';
 import { openCloud, prepareStreamUrls } from './currentCloud';
 import { cloudError } from './messages';
+import { refreshProfile } from './myProfile';
 import { syncLibrary } from './sync';
 
 /** Wait a little after a change, so several changes in a row are sent together. */
@@ -124,6 +125,8 @@ function cancelTimer(): void {
 
 async function run(): Promise<void> {
   useSyncStore.setState({ isRunning: true });
+  // By the side: nothing waits for it, and the next sync tries again.
+  refreshProfile().catch(() => undefined);
   do {
     runAgain = false;
     controller = new AbortController();

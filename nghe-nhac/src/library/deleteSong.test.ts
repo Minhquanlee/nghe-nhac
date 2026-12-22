@@ -10,6 +10,7 @@ import { getLyrics, saveLyrics } from '@/db/lyricsRepo';
 import { migrate } from '@/db/migrate';
 import { insertSong } from '@/db/songsRepo';
 import { dropSongs } from '@/player/engine';
+import { makeAccount } from '@/stores/__fixtures__/makeAccount';
 import { useAccountStore } from '@/stores/accountStore';
 import { findAlbum } from '@/stores/albumStore';
 import { useLibraryStore } from '@/stores/libraryStore';
@@ -37,7 +38,7 @@ beforeEach(async () => {
   await saveLyrics(mockDatabase, { songId: 'a', plainText: 'lời', lrc: null, source: 'manual', updatedAt: 1 });
   await saveAlbum(mockDatabase, makeAlbum('x', { songIds: ['a', 'b'] }));
   await loadLibrary();
-  useAccountStore.setState({ account: { id: 'u', email: 'u@x.vn' } });
+  useAccountStore.setState({ account: makeAccount() });
 });
 
 it('takes the song out of everything on this phone', async () => {

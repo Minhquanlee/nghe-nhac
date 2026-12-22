@@ -6,7 +6,7 @@ import { colors } from '@/theme';
 
 interface ScreenHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   /** Shown at the right of the title. */
   accessory?: ReactNode;
   /** Buttons shown in a row under the title. */
