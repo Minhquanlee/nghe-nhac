@@ -28,9 +28,9 @@
 | M2b Tài khoản, nghe online, tải về (làm trước M2) | Xong 22/12/2026: kho Supabase đã tạo, quyền truy cập đã thử trên kho thật, đồng bộ đã thử với hai máy giả lập. **Chờ bạn đăng ký tài khoản trong app** rồi thử với hai máy thật |
 | M3 Ngẫu nhiên, lặp lại, tìm kiếm không dấu | Xong 22/12/2026 |
 | M4 Album | Xong 22/12/2026: tạo, đổi tên, đổi ảnh, thêm, bớt, sắp xếp, xóa; tự xếp khi có từ 2 bài cùng tên album (thiết kế mục 17) |
-| M7 Hoàn thiện | Xong 22/12/2026: đổi ảnh bìa, xóa bài, bỏ qua bài hỏng, màn hình báo lỗi có nút Thử lại, logo LSR MUSIC. 378 test xanh |
-| Bản cho Android | Đã xem hết các màn hình trên máy Android ảo (Android 15) ngày 22/12/2026 |
-| M2 Bản cài thật | Workflow `.github/workflows/build-app.yml` dựng cả `.apk` và `.ipa`. Đang chờ đưa code lên GitHub để dựng lần đầu |
+| M7 Hoàn thiện | Xong 22/12/2026: đổi ảnh bìa, xóa bài, bỏ qua bài hỏng, màn hình báo lỗi có nút Thử lại, logo LSR MUSIC. 382 test xanh |
+| Bản cho Android | Đã thử bản cài trên máy Android ảo (Android 15) ngày 22/12/2026: ra màn hình chính, khóa máy, máy ngủ sâu, vuốt khỏi danh sách gần đây, bài online lẫn bài đã tải, hẹn giờ ngủ, đăng ký và đồng bộ với kho giả lập |
+| M2 Bản cài thật | Workflow `.github/workflows/build-app.yml` đã dựng được cả `.apk` và `.ipa` (bản thử `v1.0.0-thu1`). Đang thử trên iPhone giả lập: ra màn hình chính, khóa máy, Dynamic Island. Sau đó ra bản 1.0.0 và **bạn cài lên máy thật** |
 
 ## Ghi chú kỹ thuật (cập nhật 21/12/2026)
 

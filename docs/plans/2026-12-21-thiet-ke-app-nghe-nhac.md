@@ -422,6 +422,15 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - **Thêm nhạc trên Android:** app tự chép từng file đã chọn thay vì để trình chọn file chép hết một lượt, vì cách đó làm app đứng khi chọn nhiều bài. Thư mục "Nhac moi" chỉ có trên iPhone, vì Android giấu thư mục riêng của app.
 - Hướng dẫn cài: [huong-dan-cai-dat.md](../huong-dan-cai-dat.md).
 
+### Nhạc phát tiếp khi rời app, Dynamic Island (22/12/2026)
+
+- **Yêu cầu quan trọng nhất:** vuốt ra màn hình chính (app vẫn nằm trong đa nhiệm) hoặc khóa máy thì nhạc vẫn phát và tự chuyển bài. Trên iPhone, bài đang phát hiện ở Dynamic Island.
+- **iPhone:** không phải làm phần riêng cho Dynamic Island. iOS tự hiện bài đang phát ở đó và ở màn hình khóa, khi app phát nền và báo đủ tên bài, ca sĩ, ảnh bìa, nút điều khiển. Nếu vuốt app **khỏi đa nhiệm** thì iOS tắt hẳn app và nhạc dừng; app không can thiệp được.
+- **Android:** vuốt app khỏi danh sách gần đây nhạc vẫn phát (`plugins/playAfterSwipe.js`, phải đứng trước `expo-audio` trong `app.json`). Khi mở lại, phần khởi động chỉ chạy một lần (`src/initialize.ts`).
+- **Bài không có ảnh bìa** dùng hình nốt nhạc của app (`assets/no-cover.png`, `src/player/noCover.ts`), để Dynamic Island, màn hình khóa và thông báo luôn có hình.
+- **Hết danh sách trên iPhone:** trình phát của iOS bỏ bài cuối ra khỏi hàng chờ, nên app từng báo nhầm "Không phát được". Đã sửa trong `src/player/engine.ts`.
+- **Hộp thoại trên Android** luôn là kiểu tối với màu của app (`plugins/androidTheme.js`). Kiểu có sẵn của Expo đi theo giao diện sáng/tối của máy, nên trên máy để giao diện sáng chữ thành đen trên nền tối.
+
 ## Tham khảo
 
 - Tài liệu expo-audio (SDK 58): phát nền, màn hình khóa, playlist: https://docs.expo.dev/versions/latest/sdk/audio/
