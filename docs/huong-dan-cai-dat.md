@@ -15,6 +15,8 @@ Làm ngay trên điện thoại, khoảng 2 phút. Cần Android 7 trở lên.
 5. Nếu Google Play Protect khuyên quét ứng dụng: bấm **Quét ứng dụng** (Scan app), chờ khoảng nửa phút, máy báo app an toàn thì bấm **Cài đặt** (Install).
 6. Bấm **Mở**.
 
+**Máy Samsung báo bị chặn?** Samsung đời mới bật sẵn mục chặn mọi app không lấy từ CH Play hay Galaxy Store. Mở **Cài đặt → Bảo mật và riêng tư → Tự động chặn** (Auto Blocker), tắt đi, làm lại từ bước 2, cài xong thì bật lại. Khi cập nhật app cũng làm như vậy. Hướng dẫn của Samsung: https://www.samsung.com/vn/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/
+
 **Nhạc bị tắt khi khóa máy lâu?** App vẫn phát khi bạn ra màn hình chính hoặc khóa máy. Nhưng vài hãng (Xiaomi, Oppo, Vivo, Realme, Samsung…) hay tự tắt app chạy nền để tiết kiệm pin. Khi đó mở **Cài đặt → Ứng dụng → LSR MUSIC → Pin** (có máy ghi **Mức sử dụng pin của ứng dụng → Cho phép sử dụng ở chế độ nền**) và chọn **Không hạn chế**.
 
 **Từ năm 2027** Google siết dần việc cài app không qua CH Play. Khi quy định tới Việt Nam, cách cài ở trên sẽ thêm vài bước. App đã cài thì vẫn dùng bình thường. Chi tiết: https://developer.android.com/developer-verification

@@ -429,7 +429,7 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - **Android:** vuốt app khỏi danh sách gần đây nhạc vẫn phát (`plugins/playAfterSwipe.js`, phải đứng trước `expo-audio` trong `app.json`). Khi mở lại, phần khởi động chỉ chạy một lần (`src/initialize.ts`).
 - **Bài không có ảnh bìa** dùng hình nốt nhạc của app (`assets/no-cover.png`, `src/player/noCover.ts`), để Dynamic Island, màn hình khóa và thông báo luôn có hình.
 - **Hết danh sách trên iPhone:** trình phát của iOS bỏ bài cuối ra khỏi hàng chờ, nên app từng báo nhầm "Không phát được". Đã sửa trong `src/player/engine.ts`.
-- **Hộp thoại trên Android** luôn là kiểu tối với màu của app (`plugins/androidTheme.js`). Kiểu có sẵn của Expo đi theo giao diện sáng/tối của máy, nên trên máy để giao diện sáng chữ thành đen trên nền tối.
+- **Hộp thoại và thanh 3 nút trên Android** theo màu của app (`plugins/androidTheme.js`). App báo "luôn tối" ngay lúc khởi động. Để Expo tự làm thì quá muộn: trên máy để giao diện sáng, chữ trong hộp thoại thành đen trên nền tối và đáy màn hình có một dải trắng.
 
 ## Tham khảo
 
