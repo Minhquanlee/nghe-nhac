@@ -41,6 +41,10 @@ Cần một máy tính Windows, cáp nối iPhone và một Apple ID. Lần đ�
 5. Mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên. iPhone sẽ khởi động lại.
 6. Mở **LSR MUSIC**.
 
+### Nghe nhạc khi rời app
+
+Vuốt ra màn hình chính, mở app khác hoặc khóa máy thì nhạc vẫn phát. Bài đang phát hiện trên màn hình khóa, và trên Dynamic Island nếu iPhone có. Đừng vuốt app lên để đóng trong danh sách đa nhiệm, vì iPhone sẽ dừng luôn nhạc của app đó.
+
 ### Gia hạn mỗi 7 ngày
 
 Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết hạn thì app không mở được, nhưng nhạc vẫn còn.

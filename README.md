@@ -8,7 +8,7 @@ App nghe nhạc cho iPhone và Android, kèm bản web. Bạn thêm file MP3 ho�
 
 ## Tính năng
 
-- Phát nhạc khi khóa máy hoặc ra màn hình chính, có nút điều khiển trên màn hình khóa.
+- Phát nhạc khi khóa máy hoặc ra màn hình chính, có nút điều khiển trên màn hình khóa và Dynamic Island.
 - Chuyển bài, tua, ngẫu nhiên, lặp lại, tìm kiếm không dấu, bài yêu thích.
 - Lời bài hát tự tìm trên [LRCLIB](https://lrclib.net) và chạy theo nhạc. Bài chưa có lời thì dán vào rồi tự canh giờ.
 - Album: tự xếp theo thông tin trong file, hoặc tự tạo và sắp xếp.

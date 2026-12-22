@@ -439,7 +439,8 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - **iPhone:** không phải làm phần riêng cho Dynamic Island. iOS tự hiện bài đang phát ở đó và ở màn hình khóa, khi app phát nền và báo đủ tên bài, ca sĩ, ảnh bìa, nút điều khiển. Nếu vuốt app **khỏi đa nhiệm** thì iOS tắt hẳn app và nhạc dừng; app không can thiệp được.
 - **Android:** vuốt app khỏi danh sách gần đây nhạc vẫn phát (`plugins/playAfterSwipe.js`, phải đứng trước `expo-audio` trong `app.json`). Khi mở lại, phần khởi động chỉ chạy một lần (`src/initialize.ts`).
 - **Bài không có ảnh bìa** dùng hình nốt nhạc của app (`assets/no-cover.png`, `src/player/noCover.ts`), để Dynamic Island, màn hình khóa và thông báo luôn có hình.
-- **Hết danh sách trên iPhone:** trình phát của iOS bỏ bài cuối ra khỏi hàng chờ, nên app từng báo nhầm "Không phát được". Đã sửa trong `src/player/engine.ts`.
+- **Hết danh sách trên iPhone:** iOS báo "đã hết" trong lúc vẫn ghi là đang phát, rồi bỏ bài cuối ra khỏi hàng chờ, nên app từng báo nhầm "Không phát được" và xóa cả danh sách. Giờ app tin lời báo hết, rồi nạp lại danh sách và dừng ở đầu bài cuối, để nút phát trên màn hình khóa vẫn dùng được (`src/player/engine.ts`).
+- **Đã thử trên iPhone giả lập** (iPhone 17, iOS 26.2) ngày 22/12/2026: ra màn hình chính rồi mở app khác, nhạc phát liên tục qua 5 bài; khóa máy, nhạc phát qua 4 bài trong hơn 6 phút; hẹn giờ 5 phút lúc khóa máy dừng đúng giờ. iOS ghi nhận đúng tên bài, ca sĩ, ảnh bìa của từng bài. Máy giả lập không vẽ bài đang phát lên màn hình khóa và Dynamic Island, nên hai chỗ này phải xem trên iPhone thật.
 - **Hộp thoại và thanh 3 nút trên Android** theo màu của app (`plugins/androidTheme.js`). App báo "luôn tối" ngay lúc khởi động. Để Expo tự làm thì quá muộn: trên máy để giao diện sáng, chữ trong hộp thoại thành đen trên nền tối và đáy màn hình có một dải trắng.
 
 ## Tham khảo
