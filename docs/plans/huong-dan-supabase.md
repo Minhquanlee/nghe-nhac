@@ -1,6 +1,6 @@
 # Hướng dẫn tạo kho nhạc online (Supabase)
 
-**Kho của LSR MUSIC đã tạo xong ngày 22/12/2026.** Bạn còn hai việc: [cài phần gửi mã quên mật khẩu](#gửi-mã-quên-mật-khẩu), và [tắt đăng ký mới](#sau-khi-bạn-đã-đăng-ký-tài-khoản-trong-app) sau khi đã có tài khoản trong app. Bước 1 đến 4 dành cho lúc cần tạo một kho khác: làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
+**Kho của LSR MUSIC đã tạo xong ngày 22/12/2026.** Phần gửi mã quên mật khẩu cũng đã cài và thử gửi thư thật. Bạn chỉ còn một việc: [tắt đăng ký mới](#sau-khi-bạn-đã-đăng-ký-tài-khoản-trong-app) khi không cần thêm tài khoản nào nữa. Bước 1 đến 4 dành cho lúc cần tạo một kho khác: làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
 
 Có hai loại tài khoản khác nhau:
 
@@ -83,7 +83,9 @@ Trong app, bấm **Đăng nhập → Quên mật khẩu?**, nhập email, app g�
 
 1. Mở https://supabase.com/dashboard/project/_/auth/templates và chọn **Reset password**.
 2. **Subject:** `Mã đặt mật khẩu mới LSR MUSIC`
-3. **Body:** dán toàn bộ file `supabase/thu-quen-mat-khau.html`, rồi bấm **Save**.
+3. **Body:** dán toàn bộ file `supabase/thu-quen-mat-khau.html`, rồi bấm **Save changes**.
+
+Đổi mật khẩu Gmail thì Google hủy luôn mật khẩu ứng dụng. Khi đó tạo mật khẩu ứng dụng mới và dán lại ở bước 2, nếu không app sẽ không gửi được mã.
 
 Phải làm bước 2 trước, vì gói miễn phí không cho đổi mẫu thư khi chưa có hộp thư riêng.
 
