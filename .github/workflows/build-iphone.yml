@@ -1,4 +1,4 @@
-# Builds LSR-MUSIC.ipa. Called by build-app.yml, up to three times when GitHub has no free Mac.
+# Builds LSR-MUSIC.ipa. Called by build-app.yml, up to six times when GitHub has no free Mac.
 name: Dựng bản iPhone
 
 on:

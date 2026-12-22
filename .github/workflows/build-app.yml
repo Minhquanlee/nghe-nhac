@@ -113,13 +113,29 @@ jobs:
     needs: ios-2
     if: ${{ !cancelled() && needs.ios-2.result != 'success' && needs.ios-2.result != 'skipped' }}
     uses: ./.github/workflows/build-iphone.yml
+  ios-4:
+    name: iPhone (.ipa), lần 4
+    needs: ios-3
+    if: ${{ !cancelled() && needs.ios-3.result != 'success' && needs.ios-3.result != 'skipped' }}
+    uses: ./.github/workflows/build-iphone.yml
+  ios-5:
+    name: iPhone (.ipa), lần 5
+    needs: ios-4
+    if: ${{ !cancelled() && needs.ios-4.result != 'success' && needs.ios-4.result != 'skipped' }}
+    uses: ./.github/workflows/build-iphone.yml
+  ios-6:
+    name: iPhone (.ipa), lần 6
+    needs: ios-5
+    if: ${{ !cancelled() && needs.ios-5.result != 'success' && needs.ios-5.result != 'skipped' }}
+    uses: ./.github/workflows/build-iphone.yml
 
   release:
     name: Đưa lên trang Releases
-    needs: [android, ios, ios-2, ios-3]
+    needs: [android, ios, ios-2, ios-3, ios-4, ios-5, ios-6]
     if: >-
       ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.android.result == 'success' &&
-      (needs.ios.result == 'success' || needs.ios-2.result == 'success' || needs.ios-3.result == 'success') }}
+      (needs.ios.result == 'success' || needs.ios-2.result == 'success' || needs.ios-3.result == 'success' ||
+      needs.ios-4.result == 'success' || needs.ios-5.result == 'success' || needs.ios-6.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
