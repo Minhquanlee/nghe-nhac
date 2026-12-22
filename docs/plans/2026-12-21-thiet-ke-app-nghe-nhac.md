@@ -425,8 +425,9 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 ### Bản web (22/12/2026)
 
 - **Địa chỉ:** https://lsr-music.expo.app, đặt trên Expo Hosting, tài khoản `minhquanle204`. Gói miễn phí: 100.000 yêu cầu và 100 GB mỗi tháng, vượt cũng không bị tính tiền. Không dùng GitHub Pages vì GitHub khuyên không đặt trang có nhập mật khẩu ở đó.
+- **Code** đang ở nhánh `ban-web` trên máy tính, chưa gộp vào `main`.
 - **Dùng chung code với app** (React Native Web). Chỗ nào khác thì có file `.web.ts` hoặc `.web.tsx` bên cạnh, phần chỉ có trên web nằm trong `src/components/web/`.
-- **Phải đăng nhập.** Danh sách chỉ nằm trong bộ nhớ và lấy lại từ kho mỗi lần mở trang; ảnh bìa giữ trong trình duyệt cho lần sau. Đăng xuất thì xóa hết.
+- **Phải đăng nhập.** Danh sách chỉ nằm trong bộ nhớ và lấy lại từ kho mỗi lần mở trang; ảnh bìa và những bài đã nghe giữ trong trình duyệt cho lần sau. Đăng xuất thì xóa hết.
 - **Thêm nhạc:** chọn file hoặc kéo thả cả thư mục. Bài chưa gửi xong mà đóng trang thì trình duyệt hỏi lại.
 - **Màn hình rộng từ 900 điểm:** thanh bên, thanh phát nhạc ở dưới, màn hình Đang phát có lời bên phải. Hẹp hơn thì giống app.
 - **Máy phát** (`src/player/webPlaylist.ts`) dùng một thẻ audio cho mọi bài: trình duyệt điện thoại chỉ cho phát tiếp trên thẻ mà người dùng đã bấm.
