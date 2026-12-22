@@ -1,7 +1,7 @@
 // Copies picked music files into the library, reads their tags and saves them in the database.
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { File, FileMode } from 'expo-file-system';
+import { File, FileMode, Paths } from 'expo-file-system';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 
@@ -48,7 +48,9 @@ export async function pickMusicFiles(): Promise<ImportSource[] | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: MUSIC_TYPES,
     multiple: true,
-    copyToCacheDirectory: true,
+    // On Android the picker would copy (from Google Drive: download) all the files at once, and
+    // the app would hang meanwhile. There importFromOtherApp() copies them one by one.
+    copyToCacheDirectory: Platform.OS !== 'android',
   });
   if (result.canceled) {
     return null;
@@ -84,8 +86,34 @@ export async function importFiles(
   };
 }
 
+/** Android: a file that still belongs to another app. It may only be read, never moved or deleted. */
+function isInOtherApp(source: ImportSource): boolean {
+  return source.uri.startsWith('content:');
+}
+
+/** Copies the file, unless the song is in the library already, and imports the copy. */
+async function importFromOtherApp(
+  database: SQLiteDatabase,
+  { uri, name, size }: ImportSource,
+): Promise<string | null> {
+  if (size !== undefined && (await hasSongWithNameAndSize(database, name, size))) {
+    return null;
+  }
+  const copy = new File(Paths.cache, Crypto.randomUUID());
+  try {
+    await new File(uri).copy(copy);
+  } catch (error) {
+    deleteQuietly(copy);
+    throw error;
+  }
+  return importOne(database, { uri: copy.uri, name });
+}
+
 /** Returns the id of the new song, or null when it is in the library already. */
 async function importOne(database: SQLiteDatabase, source: ImportSource): Promise<string | null> {
+  if (isInOtherApp(source)) {
+    return importFromOtherApp(database, source);
+  }
   const musicFile = new File(source.uri);
   const size = source.size ?? musicFile.size;
   if (await hasSongWithNameAndSize(database, source.name, size)) {

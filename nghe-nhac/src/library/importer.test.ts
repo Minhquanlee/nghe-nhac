@@ -1,5 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import { createMemoryDatabase } from '@/db/__fixtures__/memoryDatabase';
 import { getAllAlbums } from '@/db/albumsRepo';
@@ -13,6 +14,8 @@ import { importFiles, pickMusicFiles } from './importer';
 /** The phone's storage: file contents by address. */
 const mockFiles = new Map<string, Uint8Array>();
 let mockIds = 0;
+/** How many bytes a copy may have: less than a file when the phone is full. */
+let mockSpace = Infinity;
 type MockPathPart = string | { uri: string };
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${++mockIds}` }));
@@ -46,6 +49,13 @@ jest.mock('expo-file-system', () => {
     delete() {
       mockFiles.delete(this.uri);
     }
+    async copy(target: File) {
+      const data = mockFiles.get(this.uri);
+      mockFiles.set(target.uri, data?.slice(0, mockSpace) ?? new Uint8Array(0));
+      if (!data || data.length > mockSpace) {
+        throw new Error('Không chép được file');
+      }
+    }
     async move(target: File) {
       mockFiles.set(target.uri, mockFiles.get(this.uri) as Uint8Array);
       mockFiles.delete(this.uri);
@@ -64,7 +74,12 @@ jest.mock('expo-file-system', () => {
       };
     }
   }
-  return { Directory, File, FileMode: { ReadOnly: 'r' }, Paths: { document: new Directory('docs') } };
+  return {
+    Directory,
+    File,
+    FileMode: { ReadOnly: 'r' },
+    Paths: { document: new Directory('docs'), cache: new Directory('cache') },
+  };
 });
 
 const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
@@ -99,6 +114,7 @@ function pick(name: string, content: Uint8Array) {
 beforeEach(async () => {
   mockFiles.clear();
   mockIds = 0;
+  mockSpace = Infinity;
   database = createMemoryDatabase();
   await migrate(database);
 });
@@ -199,6 +215,50 @@ it('puts the user’s own file back when it cannot be saved', async () => {
   expect(mockFiles).toEqual(new Map([['cache/a.mp3', MP3]]));
 });
 
+describe('files that belong to another Android app', () => {
+  const uri = 'content://com.android.providers.media.documents/document/audio%3A33';
+
+  it('are copied and stay where they are', async () => {
+    mockFiles.set(uri, MP3);
+    const counts = await importFiles(database, [{ uri, name: 'a.mp3', size: MP3.length }]);
+    expect(counts).toMatchObject({ imported: 1, failed: [] });
+    const [song] = await getAllSongs(database);
+    expect(song).toMatchObject({ title: 'Nơi Này Có Anh', originalName: 'a.mp3', fileSize: MP3.length });
+    expect(mockFiles).toEqual(
+      new Map([
+        [uri, MP3],
+        [`docs/.library/${song.filePath}`, MP3],
+        [`docs/.library/${song.coverPath}`, JPEG],
+      ]),
+    );
+  });
+
+  it('are found again, whether or not the other app tells their size', async () => {
+    await importFiles(database, [pick('a.mp3', MP3)]);
+    mockFiles.set(uri, MP3);
+    const before = new Map(mockFiles);
+    const counts = await importFiles(database, [
+      { uri, name: 'a.mp3', size: MP3.length },
+      { uri, name: 'a.mp3' },
+    ]);
+    expect(counts).toMatchObject({ imported: 0, duplicates: 2, failed: [] });
+    expect(mockFiles).toEqual(before);
+  });
+
+  it('are left alone when they are no music or cannot be copied', async () => {
+    const noMusic = new Uint8Array(500);
+    mockFiles.set(uri, noMusic);
+    const refused = await importFiles(database, [{ uri, name: 'a.mp3', size: 500 }]);
+    mockSpace = 100;
+    const full = await importFiles(database, [{ uri, name: 'a.mp3', size: 500 }]);
+    expect([refused.failed, full.failed]).toEqual([
+      [{ name: 'a.mp3', reason: 'File này không phải nhạc MP3 hoặc M4A.' }],
+      [{ name: 'a.mp3', reason: 'Không chép được file' }],
+    ]);
+    expect(mockFiles).toEqual(new Map([[uri, noMusic]]));
+  });
+});
+
 it('goes on after a file that fails and leaves nothing of it behind', async () => {
   const runAsync = jest.spyOn(database, 'runAsync').mockRejectedValueOnce(new Error('Hết dung lượng'));
   const done: number[] = [];
@@ -227,4 +287,18 @@ it('offers MP3 and M4A files in the picker', async () => {
       copyToCacheDirectory: true,
     }),
   );
+});
+
+it('does not let the Android picker copy the files, which would freeze the app', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  const getDocument = jest.mocked(DocumentPicker.getDocumentAsync);
+  getDocument.mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ uri: 'content://drive/1', name: 'a.mp3', lastModified: 0 }],
+  });
+  await expect(pickMusicFiles()).resolves.toEqual([{ uri: 'content://drive/1', name: 'a.mp3' }]);
+  expect(getDocument).toHaveBeenLastCalledWith(
+    expect.objectContaining({ multiple: true, copyToCacheDirectory: false }),
+  );
+  platform.restore();
 });
