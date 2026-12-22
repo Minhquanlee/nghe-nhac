@@ -38,7 +38,7 @@ const SEEK_SETTLE_MS = 700;
 const FILL_MS = 2000;
 /** A song that waits longer than this for its link is shown as waiting in the list. */
 const SHOW_WAITING_MS = 200;
-/** This close to its end, a song starts from the beginning again. */
+/** This close to its end, a song counts as ended. */
 const END_SEC = 0.5;
 /** A player that gives up on online songs is replaced at once, but not more often than this. */
 const RECOVER_AGAIN_MS = 10_000;
@@ -248,8 +248,18 @@ function currentSong(): Song | undefined {
 
 /** Where the current song goes on: at its beginning again when it had ended. */
 function placeInSong(): number {
+  return isAtEnd() ? 0 : usePlayerStore.getState().currentTime;
+}
+
+function isAtEnd(): boolean {
   const { currentTime, duration } = usePlayerStore.getState();
-  return duration > 0 && currentTime >= duration - END_SEC ? 0 : currentTime;
+  return duration > 0 && currentTime >= duration - END_SEC;
+}
+
+/** True when the music stops after the current song. */
+function isLastSong(): boolean {
+  const { queue, repeat } = usePlayerStore.getState();
+  return repeat === 'off' && queue.index === queue.order.length - 1;
 }
 
 interface StartOptions {
@@ -357,6 +367,10 @@ export function dropSongs(songIds: ReadonlySet<string>): void {
 export function skipBrokenSong(): Song | undefined {
   const song = currentSong();
   if (!song || playlist?.isLoaded) {
+    return undefined;
+  }
+  if (Platform.OS === 'ios' && hasLoaded && isLastSong()) {
+    rewindList(); // it has played, so it is not broken: the end of the list went unnoticed
     return undefined;
   }
   dropSongs(new Set([song.id]));
@@ -500,17 +514,17 @@ function handleStatus(status: AudioPlaylistStatus, reportsEnd: boolean): void {
   filling = null;
   followTrack(status.currentIndex);
 
-  // Emptying the list is reported as its end too. The end is real when the song had loaded and
-  // nothing plays or is about to. An iPhone has let go of the song by then, and other reports
-  // may say so before this one.
-  if (reportsEnd && hasLoaded && !status.playing && startPosition === null) {
-    hasLoaded = false;
-    const { currentTime, duration } = usePlayerStore.getState();
-    usePlayerStore.setState({
-      isPlaying: false,
-      isBuffering: false,
-      currentTime: duration || currentTime,
-    });
+  if (hasListEnded(status, reportsEnd)) {
+    if (status.isLoaded) {
+      const { currentTime, duration } = usePlayerStore.getState();
+      usePlayerStore.setState({
+        isPlaying: false,
+        isBuffering: false,
+        currentTime: duration || currentTime,
+      });
+    } else {
+      rewindList();
+    }
     return;
   }
 
@@ -525,7 +539,7 @@ function handleStatus(status: AudioPlaylistStatus, reportsEnd: boolean): void {
 
   // While a song is still loading, the player does not say what the user chose: keep that. The
   // position stands still meanwhile, or is about to move to where the user seeks.
-  const isLoading = status.isBuffering || (!status.playing && !status.isLoaded);
+  const isLoading = status.isBuffering || !status.isLoaded;
   const isPlaying = isLoading ? usePlayerStore.getState().isPlaying : status.playing;
   const isMoving = !isLoading && Date.now() >= ignorePositionUntil;
   usePlayerStore.setState({
@@ -540,6 +554,29 @@ function handleStatus(status: AudioPlaylistStatus, reportsEnd: boolean): void {
   if (isPlaying && hasGivenUp(status) && isStreaming()) {
     recoverAtOnce();
   }
+}
+
+/**
+ * Whether the last song has ended. Android reports emptying the list as its end too: the end is
+ * real when the song had loaded and nothing plays or is about to. An iPhone may go on saying that
+ * it plays when it reports the end, and lets go of the song a moment later.
+ */
+function hasListEnded(status: AudioPlaylistStatus, reportsEnd: boolean): boolean {
+  if (!hasLoaded || startPosition !== null) {
+    return false;
+  }
+  if (Platform.OS === 'ios') {
+    return reportsEnd || (!status.isLoaded && isLastSong() && isAtEnd());
+  }
+  return reportsEnd && !status.playing;
+}
+
+/**
+ * Gives an iPhone the songs again that it has let go of at the end of the list, with the last one
+ * paused at its beginning. Otherwise the play button on the lock screen would do nothing.
+ */
+function rewindList(): void {
+  startQueue(usePlayerStore.getState().queue, sources, { play: false });
 }
 
 /** Waiting for a player that gave up is no use, and with the screen off nothing else helps. */

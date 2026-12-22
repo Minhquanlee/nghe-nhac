@@ -189,6 +189,19 @@ class MockPlayer {
     this.stop();
     this.report();
   }
+  /** The last song ends: the report gets to the app while the player still says that it plays. */
+  endSong() {
+    this.time = 200;
+    this.report({ playing: false, didJustFinish: true });
+    this.deliver();
+  }
+  /** The player has no song any more, but still wants to play. */
+  letGo() {
+    this.stop();
+    this.waiting = true;
+    this.report();
+    this.deliver();
+  }
 }
 
 /** What is different with ExoPlayer on Android. */
@@ -366,7 +379,7 @@ describe('playing a list', () => {
     mockPlayer.load();
     mockPlayer.finishList();
     mockPlayer.deliver();
-    expect(player()).toMatchObject({ isPlaying: false, isBuffering: false, currentTime: 200 });
+    expect(player()).toMatchObject({ isPlaying: false, isBuffering: false, currentTime: 0 });
     await togglePlay();
     mockPlayer.deliver();
     mockPlayer.load();
@@ -383,6 +396,62 @@ describe('playing a list', () => {
     await playSongs([b], 'b');
     mockPlayer.deliver();
     expect(player()).toMatchObject({ isPlaying: true, isBuffering: true, currentTime: 0 });
+  });
+});
+
+describe('the end of the list on an iPhone', () => {
+  const hasStopped = { isPlaying: false, isBuffering: false, currentTime: 0 };
+
+  it('is noticed while the player still says that it plays', async () => {
+    await listenTo([a, c], 'c');
+    mockPlayer.endSong();
+    expect(player()).toMatchObject({ isPlaying: false, isBuffering: false });
+    mockPlayer.letGo();
+    expect(player()).toMatchObject(hasStopped);
+    expect(player().queue).toMatchObject({ order: ['a', 'c'], index: 1 });
+  });
+
+  it('is noticed when only the song has gone', async () => {
+    await listenTo([a, c], 'c');
+    mockPlayer.hear(199.8);
+    mockPlayer.letGo();
+    expect(player()).toMatchObject(hasStopped);
+    expect(player().queue).toMatchObject({ order: ['a', 'c'], index: 1 });
+  });
+
+  it('leaves the last song ready for the play button on the lock screen', async () => {
+    await listenTo([a, c], 'c');
+    mockPlayer.endSong();
+    mockPlayer.letGo();
+    mockPlayer.deliver();
+    mockPlayer.load();
+    expect(mockPlayer).toMatchObject({ trackCount: 2, index: 1, playing: false });
+    expect(player()).toMatchObject(hasStopped);
+
+    mockPlayer.play();
+    mockPlayer.hear(1);
+    expect(player()).toMatchObject({ isPlaying: true, currentTime: 1 });
+    mockPlayer.endSong();
+    mockPlayer.letGo();
+    expect(player()).toMatchObject(hasStopped); // the second time as well
+  });
+
+  it('is not an online song that got lost on the way', async () => {
+    await listenTo([a, b], 'b');
+    mockPlayer.letGo();
+    expect(player()).toMatchObject({ isPlaying: true, isBuffering: true, currentTime: 50 });
+    mockPlayer.playing = true; // so it says for a moment, without a song
+    mockPlayer.report();
+    mockPlayer.deliver();
+    expect(player()).toMatchObject({ isPlaying: true, isBuffering: true, currentTime: 50 });
+  });
+
+  it('does not come when the list repeats', async () => {
+    await listenTo([c], 'c');
+    changeRepeat();
+    mockPlayer.hear(200);
+    mockPlayer.letGo(); // for a moment, until the song starts again
+    expect(player()).toMatchObject({ isPlaying: true, isBuffering: true });
   });
 });
 
@@ -672,6 +741,15 @@ describe('skipBrokenSong', () => {
     expect(player()).toMatchObject({ isPlaying: true, isBuffering: false });
     expect(player().queue.original).toEqual(['a', 'c', 'd']);
   });
+
+  it('does not take the last song for a broken one after it has played', async () => {
+    await listenTo([a, c], 'c');
+    mockPlayer.letGo(); // at its end, which comes sooner than its file says
+    expect(player().isBuffering).toBe(true);
+    expect(skipBrokenSong()).toBeUndefined();
+    expect(player()).toMatchObject({ isPlaying: false, isBuffering: false, currentTime: 0 });
+    expect(player().queue).toMatchObject({ order: ['a', 'c'], index: 1 });
+  });
 });
 
 describe('stopIfStreaming', () => {
@@ -707,6 +785,15 @@ describe('on Android', () => {
     mockPlayer.deliver();
     stop();
     expect([...seen]).toEqual([true]);
+  });
+
+  it('stops at the end of the list, where the song stays loaded', async () => {
+    await listenTo([a, c], 'c');
+    mockPlayer.playing = false;
+    mockPlayer.report({ didJustFinish: true });
+    mockPlayer.deliver();
+    expect(player()).toMatchObject({ isPlaying: false, isBuffering: false, currentTime: 200 });
+    expect(player().queue).toMatchObject({ order: ['a', 'c'], index: 1 });
   });
 
   it('stays paused when the user pauses while a song loads', async () => {
