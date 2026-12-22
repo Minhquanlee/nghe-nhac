@@ -1,34 +1,55 @@
-// Android: the phone's own dialogs get the colors of the app instead of a gray box. The values are
-// those of src/theme.ts.
-const { AndroidConfig, withAndroidStyles } = require('expo/config-plugins');
+// Android: what the phone draws itself around and over the app (dialogs, the bar with its three
+// buttons) gets the look of the app. The colors are those of src/theme.ts.
+const {
+  AndroidConfig,
+  CodeGenerator,
+  withAndroidStyles,
+  withMainApplication,
+} = require('expo/config-plugins');
 
-/**
- * Always dark. The template's theme follows the phone, and "dark" of app.json only takes hold while
- * the app is starting: on a phone in light mode the dialogs then kept their black text.
- */
-const PARENT = 'Theme.AppCompat.NoActionBar';
-
-const THEME = {
+const THEME = [
   /** Buttons of dialogs, and the cursor in text fields: colors.primary */
-  colorAccent: '#53E9B4',
+  { name: 'colorAccent', value: '#53E9B4' },
   /** Lighter than the dimmed screen behind the dialog: colors.cardPressed */
-  colorBackgroundFloating: '#15261F',
+  { name: 'colorBackgroundFloating', value: '#15261F' },
   /** radius.xl */
-  dialogCornerRadius: '24dp',
-};
+  { name: 'dialogCornerRadius', value: '24dp' },
+  /** No strip behind the three buttons: the app goes on behind them. Needs Android 10. */
+  { name: 'android:enforceNavigationBarContrast', value: 'false' },
+];
 
-module.exports = function withAndroidTheme(config) {
+function withThemeValues(config) {
   return withAndroidStyles(config, (result) => {
-    const parent = AndroidConfig.Styles.getAppThemeGroup();
-    for (const [name, value] of Object.entries(THEME)) {
+    for (const item of THEME) {
       result.modResults = AndroidConfig.Styles.assignStylesValue(result.modResults, {
+        ...item,
         add: true,
-        parent,
-        name,
-        value,
+        parent: AndroidConfig.Styles.getAppThemeGroup(),
       });
     }
-    AndroidConfig.Styles.getStyleParent(result.modResults, parent).$.parent = PARENT;
     return result;
   });
+}
+
+/**
+ * "dark" of app.json only takes hold while the first screen is already being made. On a phone in
+ * light mode that is too late: black text on the dark dialogs, a white bar at the bottom.
+ */
+function withDarkFromTheStart(config) {
+  return withMainApplication(config, (result) => {
+    const delegate = 'androidx.appcompat.app.AppCompatDelegate';
+    result.modResults.contents = CodeGenerator.mergeContents({
+      src: result.modResults.contents,
+      newSrc: `    ${delegate}.setDefaultNightMode(${delegate}.MODE_NIGHT_YES)`,
+      tag: 'dark-from-the-start',
+      anchor: /super\.onCreate\(\)/,
+      offset: 1,
+      comment: '//',
+    }).contents;
+    return result;
+  });
+}
+
+module.exports = function withAndroidTheme(config) {
+  return withDarkFromTheStart(withThemeValues(config));
 };
