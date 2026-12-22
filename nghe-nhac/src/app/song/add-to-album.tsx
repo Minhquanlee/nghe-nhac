@@ -54,6 +54,7 @@ function NewAlbumRow({ songId }: { songId: string }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel="Tạo album mới"
       onPress={() => {
         selectionFeedback();
         router.navigate({ pathname: '/album/name', params: { songId } });

@@ -65,6 +65,7 @@ export function MenuSheet({ picture, title, subtitle, actions, onClosed }: MenuS
           <Pressable
             key={action.label}
             accessibilityRole="button"
+            accessibilityLabel={action.label}
             onPress={() => choose(action)}
             style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
           >

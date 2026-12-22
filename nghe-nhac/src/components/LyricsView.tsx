@@ -102,6 +102,7 @@ export function LyricsView({ song }: { song: Song }) {
       >
         <PressableScale
           accessibilityRole="button"
+          accessibilityLabel="Canh giờ để lời chạy theo nhạc"
           onPress={() => openLyricsEditor(song.id, 'sync')}
           style={[styles.button, styles.buttonSecondary, styles.syncButton]}
         >
@@ -292,6 +293,7 @@ function Message({
       <View style={styles.messageActions}>
         <PressableScale
           accessibilityRole="button"
+          accessibilityLabel={primary.label}
           onPress={primary.onPress}
           style={[styles.button, styles.buttonPrimary]}
         >
@@ -300,6 +302,7 @@ function Message({
         </PressableScale>
         <PressableScale
           accessibilityRole="button"
+          accessibilityLabel={secondary.label}
           onPress={secondary.onPress}
           style={[styles.button, styles.buttonSecondary]}
         >

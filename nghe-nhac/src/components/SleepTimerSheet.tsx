@@ -122,6 +122,7 @@ function Choice({
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
       containerStyle={styles.choiceContainer}
