@@ -1,19 +1,35 @@
 {
   "expo": {
-    "name": "Nghe Nhạc",
+    "name": "LSR MUSIC",
     "slug": "nghe-nhac",
     "version": "1.0.0",
     "orientation": "portrait",
+    "platforms": ["ios", "android"],
     "icon": "./assets/icon.png",
-    "scheme": "nghenhac",
+    "scheme": "lsrmusic",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#030907",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nghenhac.app"
+      "bundleIdentifier": "io.github.minhquanlee.lsrmusic",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "vi",
+        "CFBundleLocalizations": ["vi"],
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
     },
     "android": {
+      "package": "io.github.minhquanlee.lsrmusic",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#07291E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -26,6 +42,15 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
+      "expo-system-ui",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#030907",
+          "image": "./assets/logo/lsr-mark.png",
+          "imageWidth": 200
+        }
+      ],
       [
         "expo-audio",
         {
@@ -34,7 +59,32 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-asset"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "LSR MUSIC chỉ dùng tấm ảnh bạn chọn để làm ảnh bìa.",
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "colors": {
+            "cropToolbarColor": "#091611",
+            "cropToolbarIconColor": "#FFFFFF",
+            "cropToolbarActionTextColor": "#53E9B4",
+            "cropBackButtonIconColor": "#FFFFFF",
+            "cropBackgroundColor": "#030907"
+          },
+          "dark": {
+            "colors": {
+              "cropToolbarColor": "#091611",
+              "cropToolbarIconColor": "#FFFFFF",
+              "cropToolbarActionTextColor": "#53E9B4",
+              "cropBackButtonIconColor": "#FFFFFF",
+              "cropBackgroundColor": "#030907"
+            }
+          }
+        }
+      ],
+      "expo-asset",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
