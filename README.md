@@ -1,6 +1,8 @@
 # LSR MUSIC
 
-App nghe nhạc cho iPhone và Android. Bạn thêm file MP3 hoặc M4A của mình vào, nghe được cả khi không có mạng.
+App nghe nhạc cho iPhone và Android, kèm bản web. Bạn thêm file MP3 hoặc M4A của mình vào, nghe được cả khi không có mạng.
+
+**Nghe trên web:** https://lsr-music.expo.app
 
 **Tải app:** [bản mới nhất](https://github.com/Minhquanlee/nghe-nhac/releases/latest) · [Hướng dẫn cài từng bước](docs/huong-dan-cai-dat.md)
 
@@ -13,6 +15,7 @@ App nghe nhạc cho iPhone và Android. Bạn thêm file MP3 hoặc M4A của m�
 - Hẹn giờ đi ngủ: nhạc nhỏ dần rồi dừng.
 - Sửa tên bài, đổi ảnh bìa. Màn hình phát nhạc đổi màu theo ảnh bìa.
 - Kho online (không bắt buộc): đăng nhập để nghe online, tải về và dùng chung nhạc trên nhiều máy.
+- Bản web: đăng nhập cùng tài khoản để nghe trên trình duyệt, kéo thả nhạc từ máy tính vào là bài hiện trên điện thoại.
 
 Trong repo này không có file nhạc nào. Nhạc của mỗi tài khoản chỉ tài khoản đó mở được.
 

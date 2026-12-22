@@ -422,6 +422,17 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - **Thêm nhạc trên Android:** app tự chép từng file đã chọn thay vì để trình chọn file chép hết một lượt, vì cách đó làm app đứng khi chọn nhiều bài. Thư mục "Nhac moi" chỉ có trên iPhone, vì Android giấu thư mục riêng của app.
 - Hướng dẫn cài: [huong-dan-cai-dat.md](../huong-dan-cai-dat.md).
 
+### Bản web (22/12/2026)
+
+- **Địa chỉ:** https://lsr-music.expo.app, đặt trên Expo Hosting, tài khoản `minhquanle204`. Gói miễn phí: 100.000 yêu cầu và 100 GB mỗi tháng, vượt cũng không bị tính tiền. Không dùng GitHub Pages vì GitHub khuyên không đặt trang có nhập mật khẩu ở đó.
+- **Dùng chung code với app** (React Native Web). Chỗ nào khác thì có file `.web.ts` hoặc `.web.tsx` bên cạnh, phần chỉ có trên web nằm trong `src/components/web/`.
+- **Phải đăng nhập.** Danh sách chỉ nằm trong bộ nhớ và lấy lại từ kho mỗi lần mở trang; ảnh bìa giữ trong trình duyệt cho lần sau. Đăng xuất thì xóa hết.
+- **Thêm nhạc:** chọn file hoặc kéo thả cả thư mục. Bài chưa gửi xong mà đóng trang thì trình duyệt hỏi lại.
+- **Màn hình rộng từ 900 điểm:** thanh bên, thanh phát nhạc ở dưới, màn hình Đang phát có lời bên phải. Hẹp hơn thì giống app.
+- **Máy phát** (`src/player/webPlaylist.ts`) dùng một thẻ audio cho mọi bài: trình duyệt điện thoại chỉ cho phát tiếp trên thẻ mà người dùng đã bấm.
+- **Bảo mật:** trang chỉ được kết nối tới kho của bạn và LRCLIB (`scripts/build-web.mjs`), và không cho máy tìm kiếm lập chỉ mục.
+- **Đưa bản mới lên:** `npm run web:deploy` trong `nghe-nhac`, trên máy đã đăng nhập Expo.
+
 ### Nhạc phát tiếp khi rời app, Dynamic Island (22/12/2026)
 
 - **Yêu cầu quan trọng nhất:** vuốt ra màn hình chính (app vẫn nằm trong đa nhiệm) hoặc khóa máy thì nhạc vẫn phát và tự chuyển bài. Trên iPhone, bài đang phát hiện ở Dynamic Island.
@@ -437,6 +448,8 @@ Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa 
 - LRCLIB API: https://lrclib.net/docs
 - Bảng giá Supabase: https://supabase.com/pricing
 - Giới hạn GitHub Actions (máy macOS miễn phí cho repo công khai): https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Bản web, Expo Hosting và hạn mức: https://docs.expo.dev/eas/hosting/introduction/ và https://expo.dev/pricing
+- GitHub Pages không hợp với trang có mật khẩu: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
 - Expo SDK 58: https://expo.dev/changelog/sdk-58
 - Cấu hình build EAS (`eas.json`): https://docs.expo.dev/build/eas-json/
 - Web app trên iPhone mất tiếng khi khóa màn hình: https://developer.apple.com/forums/thread/762582 và https://bugs.webkit.org/show_bug.cgi?id=198277

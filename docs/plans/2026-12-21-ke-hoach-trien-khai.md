@@ -30,6 +30,7 @@
 | M4 Album | Xong 22/12/2026: tạo, đổi tên, đổi ảnh, thêm, bớt, sắp xếp, xóa; tự xếp khi có từ 2 bài cùng tên album (thiết kế mục 17) |
 | M7 Hoàn thiện | Xong 22/12/2026: đổi ảnh bìa, xóa bài, bỏ qua bài hỏng, màn hình báo lỗi có nút Thử lại, logo LSR MUSIC. 382 test xanh |
 | Bản cho Android | Đã thử bản cài trên máy Android ảo (Android 15) ngày 22/12/2026: ra màn hình chính, khóa máy, máy ngủ sâu, dừng 13 phút lúc khóa máy rồi bấm phát bằng tai nghe, vuốt khỏi danh sách gần đây, bài online lẫn bài đã tải, hẹn giờ ngủ, đăng ký và đồng bộ với kho giả lập, giao diện sáng, thanh 3 nút, cỡ chữ lớn |
+| Bản web | Xong 22/12/2026: https://lsr-music.expo.app (thiết kế mục 17). Đã thử với kho giả lập: đăng ký, đăng nhập, kéo thả nhạc, nghe, lời, album, sửa, xóa, đăng xuất. **Chờ bạn đăng nhập bằng tài khoản thật** |
 | M2 Bản cài thật | Workflow `.github/workflows/build-app.yml` đã dựng được cả `.apk` và `.ipa` (bản thử `v1.0.0-thu1`). Đang thử trên iPhone giả lập: ra màn hình chính, khóa máy, Dynamic Island. Sau đó ra bản 1.0.0 và **bạn cài lên máy thật** |
 
 ## Ghi chú kỹ thuật (cập nhật 21/12/2026)

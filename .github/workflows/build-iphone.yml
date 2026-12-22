@@ -1,0 +1,57 @@
+# Builds LSR-MUSIC.ipa. Called by build-app.yml, up to three times when GitHub has no free Mac.
+name: Dựng bản iPhone
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # stops at the first command that fails, also inside a pipe
+    working-directory: nghe-nhac
+
+jobs:
+  build:
+    name: Dựng
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nghe-nhac/package-lock.json
+      - run: xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean
+      # Not signed: Sideloadly signs it with the Apple ID of whoever installs it.
+      - name: Build without signing
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            -quiet archive
+      - name: Check and pack the app
+        run: |
+          mkdir "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/Payload/"
+          APP=$(ls -d "$RUNNER_TEMP"/Payload/*.app)
+          grep -aq 'supabase\.co' "$APP/main.jsbundle" || { echo '::error::The online library is missing: see nghe-nhac/.env'; exit 1; }
+          plutil -extract UIBackgroundModes xml1 -o - "$APP/Info.plist" | grep -q '<string>audio</string>' || { echo '::error::Music would stop when the phone is locked: see expo-audio in nghe-nhac/app.json'; exit 1; }
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundle(DisplayName|Identifier|ShortVersionString|Executable)"|MinimumOSVersion|UIBackgroundModes|UIFileSharingEnabled|audio'
+          lipo -info "$APP/$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")"
+          cd "$RUNNER_TEMP"
+          zip -qry LSR-MUSIC.ipa Payload
+          ls -lh LSR-MUSIC.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LSR-MUSIC.ipa
+          path: ${{ runner.temp }}/LSR-MUSIC.ipa
+          if-no-files-found: error

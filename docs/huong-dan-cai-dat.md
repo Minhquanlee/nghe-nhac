@@ -51,6 +51,7 @@ Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết 
 
 ## Thêm nhạc
 
+- **Từ máy tính, tiện nhất khi có nhiều bài:** mở https://lsr-music.expo.app, đăng nhập, rồi kéo thả file hoặc cả thư mục nhạc vào trang. Chờ trang báo gửi xong là bài hiện trong app, trên mọi điện thoại đăng nhập cùng tài khoản.
 - **Cả hai máy:** bấm **Thêm nhạc** trong app rồi chọn file MP3 hoặc M4A. Chọn được nhiều file một lúc.
 - **Android, không thấy file nhạc:** bấm **☰** ở góc trên bên trái, chọn **Âm thanh** hoặc **Tệp đã tải xuống**. Muốn chọn nhiều bài thì nhấn giữ bài đầu, chạm các bài khác, rồi bấm **Chọn**.
 - **iPhone, chép từ máy tính bằng 3uTools:** mở phần quản lý file của app LSR MUSIC, chép nhạc vào thư mục **Nhac moi**, rồi mở app. App tự thêm vào thư viện.
@@ -64,3 +65,11 @@ Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết 
 Kho online miễn phí chứa khoảng 200 bài. Giới hạn chi tiết: [huong-dan-supabase.md](plans/huong-dan-supabase.md).
 
 **iCloud gần đầy?** iPhone tính cả nhạc trong app vào bản sao lưu iCloud. Mở **Cài đặt → tên của bạn → iCloud → Quản lý dung lượng tài khoản → Các bản sao lưu**, chọn iPhone này rồi tắt **LSR MUSIC**. Hướng dẫn của Apple: https://support.apple.com/vi-vn/108922
+
+## Nghe trên web
+
+Mở https://lsr-music.expo.app trên máy tính, đăng nhập bằng tài khoản bạn dùng trong app. Bài hát, album, lời và bài yêu thích đều có sẵn; sửa ở web thì app cũng đổi theo.
+
+- **Phím tắt:** phím cách để phát hoặc dừng, mũi tên trái và phải để tua 10 giây. Phím nhạc trên bàn phím cũng dùng được.
+- **Trên điện thoại nên dùng app.** Trình duyệt điện thoại có thể ngắt nhạc khi khóa máy.
+- **Máy tính dùng chung:** nghe xong nhớ bấm tên tài khoản ở góc dưới bên trái rồi **Đăng xuất**. Trang sẽ không để lại gì trên máy đó.

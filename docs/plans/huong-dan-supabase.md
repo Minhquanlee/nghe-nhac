@@ -45,7 +45,7 @@ Ghi hai thông tin này vào file `nghe-nhac/.env`, rồi dựng lại app. Khó
 
 ## Sau khi bạn đã đăng ký tài khoản trong app
 
-Nên tắt đăng ký mới để người lạ không dùng ké kho của bạn: mở lại https://supabase.com/dashboard/project/_/auth/providers, tắt **Allow new users to sign up**, bấm **Save**. Khi nào cần thêm tài khoản thì bật lại.
+Nên tắt đăng ký mới để người lạ không dùng ké kho của bạn, nhất là khi trang web https://lsr-music.expo.app ai cũng mở được: mở lại https://supabase.com/dashboard/project/_/auth/providers, tắt **Allow new users to sign up**, bấm **Save**. Khi nào cần thêm tài khoản thì bật lại.
 
 ## Cần biết về gói miễn phí
 
