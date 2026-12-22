@@ -98,7 +98,8 @@ jobs:
           path: ${{ runner.temp }}/LSR-MUSIC.apk
           if-no-files-found: error
 
-  # GitHub gives up on a job when it has no free Mac for a quarter of an hour: then the next one tries.
+  # GitHub gives up on a job when it has no free Mac for a quarter of an hour: then the next one
+  # tries, by turns with an Apple and an Intel chip.
   ios:
     name: iPhone (.ipa)
     needs: check
@@ -108,6 +109,7 @@ jobs:
     needs: ios
     if: ${{ !cancelled() && needs.ios.result != 'success' && needs.ios.result != 'skipped' }}
     uses: ./.github/workflows/build-iphone.yml
+    with: { mac: macos-26-intel }
   ios-3:
     name: iPhone (.ipa), lần 3
     needs: ios-2
@@ -118,6 +120,7 @@ jobs:
     needs: ios-3
     if: ${{ !cancelled() && needs.ios-3.result != 'success' && needs.ios-3.result != 'skipped' }}
     uses: ./.github/workflows/build-iphone.yml
+    with: { mac: macos-26-intel }
   ios-5:
     name: iPhone (.ipa), lần 5
     needs: ios-4
@@ -128,6 +131,7 @@ jobs:
     needs: ios-5
     if: ${{ !cancelled() && needs.ios-5.result != 'success' && needs.ios-5.result != 'skipped' }}
     uses: ./.github/workflows/build-iphone.yml
+    with: { mac: macos-26-intel }
 
   release:
     name: Đưa lên trang Releases
