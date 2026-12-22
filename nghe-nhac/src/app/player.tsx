@@ -59,7 +59,6 @@ export default function PlayerScreen() {
               label="Đóng"
               color={onColor.text}
               onPress={() => router.back()}
-              isAtEdge
               size={28}
             />
           </View>
