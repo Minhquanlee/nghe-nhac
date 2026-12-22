@@ -56,8 +56,8 @@ let ignorePositionUntil = 0;
 let sources: ReadonlyMap<string, string> = new Map();
 /** The song that a list being filled starts with; until the player gets there it names others. */
 let filling: { index: number; until: number } | null = null;
-/** Whether the current song had loaded when the player last reported. */
-let wasLoaded = false;
+/** Whether the current song has loaded since its turn came. */
+let hasLoaded = false;
 /** Where to start the current song once it has loaded. */
 let startPosition: number | null = null;
 /** Counts the commands: finding links takes time, and only the latest command goes through. */
@@ -279,7 +279,7 @@ function startQueue(
 
   ignorePositionUntil = 0;
   filling = { index: queue.index, until: Date.now() + FILL_MS };
-  wasLoaded = false;
+  hasLoaded = false;
   startPosition = position > 0 ? position : null;
   const current = findSong(queue.order[queue.index]);
   usePlayerStore.setState({
@@ -384,7 +384,7 @@ function emptyPlayer(): void {
   lockScreenActive = false;
   filling = null;
   startPosition = null;
-  wasLoaded = false;
+  hasLoaded = false;
   usePlayerStore.setState(({ queue }) => ({
     queue: { ...EMPTY_QUEUE, shuffle: queue.shuffle },
     currentTime: 0,
@@ -499,10 +499,11 @@ function handleStatus(status: AudioPlaylistStatus, reportsEnd: boolean): void {
   filling = null;
   followTrack(status.currentIndex);
 
-  // Emptying the list is reported as its end too. The end is real when a song had loaded and
-  // nothing plays or is about to.
-  if (reportsEnd && wasLoaded && !status.playing && startPosition === null) {
-    wasLoaded = false;
+  // Emptying the list is reported as its end too. The end is real when the song had loaded and
+  // nothing plays or is about to. An iPhone has let go of the song by then, and other reports
+  // may say so before this one.
+  if (reportsEnd && hasLoaded && !status.playing && startPosition === null) {
+    hasLoaded = false;
     const { currentTime, duration } = usePlayerStore.getState();
     usePlayerStore.setState({
       isPlaying: false,
@@ -512,7 +513,7 @@ function handleStatus(status: AudioPlaylistStatus, reportsEnd: boolean): void {
     return;
   }
 
-  wasLoaded = status.isLoaded;
+  hasLoaded ||= status.isLoaded;
   if (status.isLoaded && startPosition !== null) {
     const target = startPosition;
     startPosition = null;
@@ -555,6 +556,7 @@ function followTrack(index: number): void {
     return;
   }
   startPosition = null;
+  hasLoaded = false;
   ignorePositionUntil = 0;
   const song = findSong(queue.order[index]);
   usePlayerStore.setState({

@@ -179,8 +179,10 @@ class MockPlayer {
     this.report();
     this.deliver();
   }
+  /** When the reports get to the app, nothing is loaded any more. */
   finishList() {
     this.time = 200;
+    this.report(); // the last position, still on its way when the song ends
     this.playing = false;
     this.report({ didJustFinish: true });
     this.stop();
