@@ -89,6 +89,7 @@ function AlbumPage({ album, songs }: AlbumWithSongs) {
             color={onColor.text}
             size={28}
             onPress={() => router.back()}
+            isAtEdge
           />
           <Animated.Text style={[styles.topTitle, { opacity: scrolled }]} numberOfLines={1}>
             {album.name}
