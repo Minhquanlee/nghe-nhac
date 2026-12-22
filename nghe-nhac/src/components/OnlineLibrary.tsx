@@ -117,8 +117,12 @@ function SyncCard({ online }: { online: readonly Song[] }) {
             selectionFeedback();
             void setWifiOnly(value);
           }}
-          trackColor={{ true: colors.primary }}
-          // Android would make it blue. On iOS it is white by itself, with a shadow.
+          // What is not set for iOS is right there by itself. Android would make the track black
+          // when off, which disappears on the card, and the thumb blue.
+          trackColor={{
+            true: colors.primary,
+            false: Platform.OS === 'android' ? colors.textMuted : undefined,
+          }}
           thumbColor={Platform.OS === 'android' ? colors.text : undefined}
           accessibilityLabel="Chỉ gửi nhạc khi có Wi-Fi"
         />
@@ -262,16 +266,18 @@ function SignOutButton() {
     );
   }
 
+  const label = isBusy ? 'Đang đăng xuất…' : 'Đăng xuất';
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: isBusy }}
       onPress={confirm}
       disabled={isBusy}
       style={styles.signOut}
     >
       <Ionicons name="log-out-outline" size={20} color={colors.danger} />
-      <Text style={styles.signOutLabel}>{isBusy ? 'Đang đăng xuất…' : 'Đăng xuất'}</Text>
+      <Text style={styles.signOutLabel}>{label}</Text>
     </PressableScale>
   );
 }

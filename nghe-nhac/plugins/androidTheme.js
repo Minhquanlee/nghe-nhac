@@ -2,6 +2,12 @@
 // those of src/theme.ts.
 const { AndroidConfig, withAndroidStyles } = require('expo/config-plugins');
 
+/**
+ * Always dark. The template's theme follows the phone, and "dark" of app.json only takes hold while
+ * the app is starting: on a phone in light mode the dialogs then kept their black text.
+ */
+const PARENT = 'Theme.AppCompat.NoActionBar';
+
 const THEME = {
   /** Buttons of dialogs, and the cursor in text fields: colors.primary */
   colorAccent: '#53E9B4',
@@ -22,6 +28,7 @@ module.exports = function withAndroidTheme(config) {
         value,
       });
     }
+    AndroidConfig.Styles.getStyleParent(result.modResults, parent).$.parent = PARENT;
     return result;
   });
 };
