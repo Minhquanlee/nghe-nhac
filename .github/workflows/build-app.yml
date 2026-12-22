@@ -1,0 +1,172 @@
+# Builds the app that people install: an .apk for Android and an .ipa for the iPhone.
+#
+# A new version: push a tag such as v1.0.1. Both files then appear on the Releases page.
+# A tag with a dash, such as v1.0.1-thu1, makes a trial version; the next full version removes it.
+# Only to try a build: Actions tab -> "Dựng bản cài" -> "Run workflow"; the files are at the
+# bottom of the page of that run.
+name: Dựng bản cài
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # stops at the first command that fails, also inside a pipe
+    working-directory: nghe-nhac
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  check:
+    name: Kiểm tra code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nghe-nhac/package-lock.json
+      - run: npm ci
+      # Others can read what is built here, so a secret key must never get into it.
+      - name: No secret key in the settings
+        run: |
+          if grep -rnE 'sb_secret_[A-Za-z0-9]' .env app.json src; then
+            echo '::error::A secret Supabase key must never be in the app. Delete it in the Supabase dashboard.'
+            exit 1
+          fi
+      - name: Types
+        run: |
+          npx expo customize tsconfig.json
+          npx tsc --noEmit
+      - run: npx expo lint
+      - run: npx jest
+
+  android:
+    name: Android (.apk)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nghe-nhac/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --clean
+      - name: Build for phones (64 and 32 bit)
+        working-directory: nghe-nhac/android
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Check the app
+        run: |
+          APK="$RUNNER_TEMP/LSR-MUSIC.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          unzip -p "$APK" assets/index.android.bundle | grep -aq 'supabase\.co' || { echo '::error::The online library is missing: see nghe-nhac/.env'; exit 1; }
+          # Android installs an update only when it is signed with the same key as the app on the
+          # phone. This is the public key of the Expo template, which also signs release builds.
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
+          "$TOOLS/apksigner" verify --print-certs "$APK" | tee certificate.txt
+          grep -q 'fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' certificate.txt || { echo '::error::The signing key has changed: phones will refuse this update'; exit 1; }
+          "$TOOLS/aapt2" dump badging "$APK" | grep -E "^(package|application-label:|sdkVersion|targetSdkVersion|uses-permission|native-code)"
+          ls -lh "$APK"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LSR-MUSIC.apk
+          path: ${{ runner.temp }}/LSR-MUSIC.apk
+          if-no-files-found: error
+
+  ios:
+    name: iPhone (.ipa)
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nghe-nhac/package-lock.json
+      - run: xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean
+      # Not signed: Sideloadly signs it with the Apple ID of whoever installs it.
+      - name: Build without signing
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            -quiet archive
+      - name: Check and pack the app
+        run: |
+          mkdir "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/Payload/"
+          APP=$(ls -d "$RUNNER_TEMP"/Payload/*.app)
+          grep -aq 'supabase\.co' "$APP/main.jsbundle" || { echo '::error::The online library is missing: see nghe-nhac/.env'; exit 1; }
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundle(DisplayName|Identifier|ShortVersionString|Executable)"|MinimumOSVersion|UIBackgroundModes|UIFileSharingEnabled|audio'
+          lipo -info "$APP/$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")"
+          cd "$RUNNER_TEMP"
+          zip -qry LSR-MUSIC.ipa Payload
+          ls -lh LSR-MUSIC.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LSR-MUSIC.ipa
+          path: ${{ runner.temp }}/LSR-MUSIC.ipa
+          if-no-files-found: error
+
+  release:
+    name: Đưa lên trang Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: LSR-MUSIC.*
+          merge-multiple: true
+      - name: Create the release
+        run: |
+          {
+            echo "- **Android:** mở trang này trên điện thoại, bấm **LSR-MUSIC.apk** để tải rồi cài."
+            echo "- **iPhone:** tải **LSR-MUSIC.ipa** về máy tính, rồi cài bằng Sideloadly."
+            echo
+            echo "[Hướng dẫn cài từng bước]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/huong-dan-cai-dat.md). Cài đè lên bản cũ thì nhạc, album và lời vẫn còn."
+          } > notes.md
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then KIND=--prerelease; else KIND=--latest; fi
+          gh release create "$GITHUB_REF_NAME" LSR-MUSIC.apk LSR-MUSIC.ipa \
+            --verify-tag "$KIND" --title "LSR MUSIC ${GITHUB_REF_NAME#v}" --notes-file notes.md
+      - name: Remove the trial versions
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          gh release list --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' |
+            while read -r TAG; do gh release delete "$TAG" --cleanup-tag --yes; done

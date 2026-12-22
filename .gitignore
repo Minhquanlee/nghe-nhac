@@ -2,5 +2,10 @@ node_modules/
 .expo/
 nghe-nhac/ios/
 nghe-nhac/android/
+
+# Installable apps and music stay out of the repository.
+*.apk
+*.aab
 *.ipa
 *.mp3
+*.m4a
