@@ -101,12 +101,6 @@ export function SignInForm() {
   }
   return (
     <View style={styles.container}>
-      <FormIntro
-        icon="cloud-done-outline"
-        title="Đổi máy vẫn còn nhạc"
-        text="Nhạc, bài yêu thích và lời được cất trong kho online của bạn. Sang máy khác, đăng nhập đúng tài khoản là thấy lại đủ."
-      />
-
       <SegmentedControl
         options={MODES}
         value={mode}
@@ -115,6 +109,15 @@ export function SignInForm() {
           setMessage(null);
         }}
       />
+
+      {/* Signing up has one field more: without the introduction they all stay above the keyboard. */}
+      {isSignUp ? null : (
+        <FormIntro
+          icon="cloud-done-outline"
+          title="Đổi máy vẫn còn nhạc"
+          text="Nhạc, bài yêu thích và lời được cất trong kho online của bạn. Sang máy khác, đăng nhập đúng tài khoản là thấy lại đủ."
+        />
+      )}
 
       {isSignUp ? (
         <TextField
