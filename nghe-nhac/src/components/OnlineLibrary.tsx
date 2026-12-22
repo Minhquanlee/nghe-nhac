@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Paths } from 'expo-file-system';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { signOut } from '@/cloud/account';
 import { cancelAllDownloads, downloadSongs } from '@/cloud/downloads';
@@ -118,6 +118,8 @@ function SyncCard({ online }: { online: readonly Song[] }) {
             void setWifiOnly(value);
           }}
           trackColor={{ true: colors.primary }}
+          // Android would make it blue. On iOS it is white by itself, with a shadow.
+          thumbColor={Platform.OS === 'android' ? colors.text : undefined}
           accessibilityLabel="Chỉ gửi nhạc khi có Wi-Fi"
         />
       </View>

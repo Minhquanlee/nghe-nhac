@@ -15,26 +15,35 @@ import { startLyricsPrefetch } from '@/stores/lyricsStore';
 import { startNetworkWatch } from '@/stores/networkStore';
 import { restoreWifiOnly } from '@/stores/syncStore';
 
-let backgroundTasksStarted = false;
+let started: Promise<void> | null = null;
 
-/** Everything the app needs before the first screen: folders, database, library, account, player. */
-export async function initializeApp(): Promise<void> {
+/**
+ * Everything the app needs before the first screen, once: on Android the app can be closed and
+ * opened again while it plays on in the background.
+ */
+export function initializeApp(): Promise<void> {
+  started ??= start().catch((error: unknown) => {
+    started = null; // the next try starts over
+    throw error;
+  });
+  return started;
+}
+
+/** Folders, database, library, account and player, then all that watches them. */
+async function start(): Promise<void> {
   ensureLibraryDirs();
   await getDatabase();
   await loadLibrary();
   await restoreWifiOnly();
   await startAccount();
   await initPlayer();
-  if (!backgroundTasksStarted) {
-    backgroundTasksStarted = true;
-    startNetworkWatch();
-    startSilenceGuard();
-    startLyricsPrefetch();
-    startColorFill();
-    startSleepTimerRunner();
-    deleteLeftoverFiles();
-    prepareStreamUrls(useLibraryStore.getState().songs);
-    startSyncTriggers();
-    startInboxWatch();
-  }
+  startNetworkWatch();
+  startSilenceGuard();
+  startLyricsPrefetch();
+  startColorFill();
+  startSleepTimerRunner();
+  deleteLeftoverFiles();
+  prepareStreamUrls(useLibraryStore.getState().songs);
+  startSyncTriggers();
+  startInboxWatch();
 }

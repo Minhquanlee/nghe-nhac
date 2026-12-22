@@ -51,6 +51,8 @@
           "imageWidth": 200
         }
       ],
+      "./plugins/androidTheme",
+      "./plugins/playAfterSwipe",
       [
         "expo-audio",
         {
