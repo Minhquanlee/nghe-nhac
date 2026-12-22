@@ -1,17 +1,11 @@
-// The user's own picture, name and a few details.
+// The user's own picture, name and phone number.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { chooseAvatar, removeAvatar, saveProfile } from '@/cloud/myProfile';
-import {
-  formatTypedDate,
-  parseBirthday,
-  parsePhone,
-  showBirthday,
-  type Profile,
-} from '@/cloud/profile';
+import { parsePhone } from '@/cloud/profile';
 import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/EmptyState';
 import { LabeledField } from '@/components/LabeledField';
@@ -36,7 +30,7 @@ export default function ProfileScreen() {
       <EmptyState
         icon="person-circle-outline"
         title="Bạn chưa đăng nhập"
-        text="Đăng nhập rồi thì đổi được ảnh, tên và thông tin của bạn ở đây."
+        text="Đăng nhập rồi thì đổi được ảnh, tên và số điện thoại của bạn ở đây."
       />
     </ModalScreen>
   );
@@ -45,25 +39,14 @@ export default function ProfileScreen() {
 function ProfileForm({ account }: { account: Account }) {
   const { profile } = account;
   const [name, setName] = useState(profile.name ?? '');
-  const [birthday, setBirthday] = useState(showBirthday(profile.birthday));
   const [phone, setPhone] = useState(profile.phone ?? '');
   const [isSaving, setIsSaving] = useState(false);
   const [mistake, setMistake] = useState<string | null>(null);
   const isChanged =
-    name.trim() !== (profile.name ?? '') ||
-    birthday !== showBirthday(profile.birthday) ||
-    phone.trim() !== (profile.phone ?? '');
+    name.trim() !== (profile.name ?? '') || phone.trim() !== (profile.phone ?? '');
 
   async function save() {
-    const typed: Partial<Profile> = {
-      name: name.trim() || null,
-      birthday: parseBirthday(birthday),
-      phone: parsePhone(phone),
-    };
-    if (birthday && !typed.birthday) {
-      setMistake('Ngày sinh chưa đúng. Hãy nhập đủ ngày, tháng, năm, ví dụ 01/02/2004.');
-      return;
-    }
+    const typed = { name: name.trim() || null, phone: parsePhone(phone) };
     if (phone.trim() && !typed.phone) {
       setMistake('Số điện thoại chưa đúng. Ví dụ: 0912 345 678.');
       return;
@@ -110,17 +93,6 @@ function ProfileForm({ account }: { account: Account }) {
           canClear
           maxLength={40}
           returnKeyType="done"
-          editable={!isSaving}
-        />
-        <LabeledField
-          label="Ngày sinh"
-          icon="calendar-outline"
-          value={birthday}
-          onChangeText={(typed) => setBirthday(formatTypedDate(typed))}
-          placeholder="ngày/tháng/năm"
-          keyboardType="number-pad"
-          canClear
-          maxLength={10}
           editable={!isSaving}
         />
         <LabeledField

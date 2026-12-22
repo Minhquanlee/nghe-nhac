@@ -67,9 +67,10 @@ beforeEach(async () => {
 });
 
 it('saves the name online and remembers it on this phone', async () => {
-  await saveProfile({ name: 'Quân', birthday: '2004-02-01' });
-  expect(mockOnline).toMatchObject({ display_name: 'Quân', birthday: '2004-02-01' });
-  const expected = { ...EMPTY_PROFILE, name: 'Quân', birthday: '2004-02-01' };
+  mockOnline = { birthday: '2004-02-01' };
+  await saveProfile({ name: 'Quân', phone: '0912345678' });
+  expect(mockOnline).toEqual({ display_name: 'Quân', contact_phone: '0912345678', birthday: null });
+  const expected = { ...EMPTY_PROFILE, name: 'Quân', phone: '0912345678' };
   expect(account()?.profile).toEqual(expected);
 
   useAccountStore.setState({ account: null }); // the app starts again

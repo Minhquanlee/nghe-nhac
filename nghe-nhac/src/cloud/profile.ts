@@ -1,21 +1,18 @@
-// What users tell about themselves: how it is kept with their account online, and how it is typed.
+// What users tell about themselves, and how it is kept with their account online.
 import type { UserMetadata } from '@supabase/supabase-js';
 
 export interface Profile {
   name: string | null;
-  /** As YYYY-MM-DD. */
-  birthday: string | null;
   phone: string | null;
   /** The picture online, as a path in the library folder. */
   avatarPath: string | null;
 }
 
-export const EMPTY_PROFILE: Profile = { name: null, birthday: null, phone: null, avatarPath: null };
+export const EMPTY_PROFILE: Profile = { name: null, phone: null, avatarPath: null };
 
 /** Names in the account's own data. The first one is also what the Supabase dashboard shows. */
 const KEYS: Record<keyof Profile, string> = {
   name: 'display_name',
-  birthday: 'birthday',
   phone: 'contact_phone', // not "phone": Supabase signs people in with that one
   avatarPath: 'avatar_path',
 };
@@ -53,31 +50,6 @@ export function shownName({ email, profile }: { email: string; profile: Profile 
 export function initialOf(name: string): string {
   const [first = ''] = name.trim().split(/\s+/).at(-1) ?? '';
   return first.toUpperCase();
-}
-
-const EARLIEST_YEAR = 1900;
-
-/** Puts the slashes into a date while it is typed: "0102200" → "01/02/200". */
-export function formatTypedDate(text: string): string {
-  const digits = text.replace(/\D/g, '').slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
-}
-
-/** "01/02/2004" → "2004-02-01". Null for a day that does not exist or is still to come. */
-export function parseBirthday(text: string, now = new Date()): string | null {
-  const [, day, month, year] = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text) ?? [];
-  if (!year || Number(year) < EARLIEST_YEAR) {
-    return null;
-  }
-  const date = new Date(Number(year), Number(month) - 1, Number(day));
-  // The 31st of February would become a day in March.
-  const exists = date.getMonth() === Number(month) - 1 && date.getDate() === Number(day);
-  return exists && date <= now ? `${year}-${month}-${day}` : null;
-}
-
-/** "2004-02-01" → "01/02/2004". */
-export function showBirthday(birthday: string | null): string {
-  return birthday ? birthday.split('-').reverse().join('/') : '';
 }
 
 /** Takes spaces, dots and dashes out of a phone number. Null when it cannot be one. */

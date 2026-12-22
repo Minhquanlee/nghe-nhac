@@ -16,7 +16,10 @@ const AVATAR_SIZE = 512;
 /** Changes the profile online first, then on this phone. */
 export async function saveProfile(changes: Partial<Profile>): Promise<void> {
   const { id } = requireAccount();
-  const { data, error } = await requireSupabase().auth.updateUser({ data: toMetadata(changes) });
+  const { data, error } = await requireSupabase().auth.updateUser({
+    // The first version of the profile asked for the birthday. It is not kept any longer.
+    data: { ...toMetadata(changes), birthday: null },
+  });
   if (error) {
     throw cloudError(error);
   }
