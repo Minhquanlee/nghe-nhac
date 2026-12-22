@@ -24,5 +24,6 @@
 
 - Expo Go bản mới yêu cầu cả Expo Go trên iPhone **và** Expo CLI trên máy tính đều đăng nhập **cùng một tài khoản**. Trên máy tính chạy `npx expo login`, lệnh này mở trang đăng nhập trên trình duyệt.
 - Nếu máy tính đổi địa chỉ IP trong mạng Wi-Fi, mã QR cũ sẽ trỏ sai và Expo Go báo "The request timed out". Chạy lại `npx expo start` để có mã QR mới.
+- **Wi-Fi không cho iPhone gặp máy tính** (hay gặp ở Wi-Fi công ty, cửa hàng): Expo Go báo "The request timed out" dù mã QR đúng địa chỉ. Chạy `npx expo start --tunnel` để kết nối qua Internet, mạng nào cũng được, kể cả 4G. Bản Expo này có sẵn tunnel, chỉ cần đã đăng nhập bằng `npx expo login`.
 - Đóng tab Terminal đang chạy `npx expo start` là Expo dừng.
 - Windows xếp mạng Wi-Fi đang dùng là "Public". Tường lửa đã cho phép Node.js trên loại mạng này nên không cần đổi gì.

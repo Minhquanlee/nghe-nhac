@@ -6,7 +6,7 @@
 
 ## 1. Tóm tắt
 
-App nghe nhạc cá nhân cho iPhone, viết bằng **Expo (React Native + TypeScript)** trên máy Windows. **Không cần máy Mac, không tốn phí.** File MP3 được nhập vào và lưu ngay trong iPhone, nghe offline, không cần server.
+App nghe nhạc cá nhân cho iPhone, viết bằng **Expo (React Native + TypeScript)** trên máy Windows. **Không cần máy Mac, không tốn phí.** File nhạc (MP3, và M4A mua ở iTunes Store) được nhập vào và lưu ngay trong iPhone, nghe offline. Ai muốn thì đăng nhập để có thêm kho online (mục 17).
 
 Những điều đã chốt khi brainstorm:
 
@@ -32,11 +32,13 @@ Những điều đã chốt khi brainstorm:
 7. **Hẹn giờ đi ngủ:** 5 đến 90 phút, tự nhập số phút, hoặc "hết bài này"; nhạc nhỏ dần rồi dừng.
 8. **Album:** tạo, đổi tên, đổi ảnh bìa, thêm, bớt, sắp xếp bài; khi nhập nhạc thì tự xếp vào album theo tag.
 9. **Yêu thích** và **tìm kiếm không dấu**.
-10. Giao diện tiếng Việt, nền tối.
+10. Giao diện tiếng Việt, tông xanh đen – xanh bạc hà (đổi ngày 22/12/2026, xem mục 17).
+11. Tài khoản, nghe online, tải về và đồng bộ nhiều máy bằng Supabase (thêm ngày 21/12/2026, xem mục 17).
+12. Sửa tên bài hát và ca sĩ (thêm ngày 22/12/2026, xem mục 17).
 
 ### Chưa làm (thêm sau nếu cần)
 
-Nhập file `.lrc`, tìm lời trên mạng, nghe online hoặc đồng bộ nhiều máy, equalizer, crossfade, sửa tag rồi ghi ngược vào file MP3, đưa lên App Store, bản Android (code vẫn chạy được nhưng chưa thử).
+Equalizer, crossfade, sửa tag rồi ghi ngược vào file MP3, đưa lên App Store, bản Android (code vẫn chạy được nhưng chưa thử).
 
 ## 3. Đưa app lên iPhone khi không có Mac
 
@@ -241,6 +243,8 @@ Mốc M0 sẽ thử nhanh để chọn cách 1 hay cách 2.
 
 ## 9. Lời bài hát
 
+> **Cập nhật 21/12/2026:** bạn chọn để app **tự tìm lời trên mạng** (LRCLIB) thay vì dán lời và canh giờ. Xem mục 17. Phần "Soạn và canh giờ" dưới đây để dành, chưa làm.
+
 ### Lưu theo chuẩn LRC
 
 ```
@@ -336,9 +340,73 @@ Chi tiết từng task ở [kế hoạch triển khai](2026-12-21-ke-hoach-trien
 | M6 | Lời bài hát: dán, canh giờ, chạy theo nhạc | Expo Go |
 | M7 | Hoàn thiện, xử lý lỗi, kiểm tra toàn bộ trên bản dùng hằng ngày | Bản thật |
 
+## 17. Thay đổi sau bản thiết kế đầu (21–22/12/2026)
+
+### Giao diện xanh đen – xanh bạc hà (22/12/2026)
+
+- Theo ảnh mẫu bạn gửi, chỉ đổi màu, giữ nguyên bố cục. **Thay cho** giao diện trắng – xanh dương của ngày 21/12/2026.
+- Nền xanh đen `#030907` có ánh xanh nhẹ, thẻ bài hát `#0D1814`, màu nhấn xanh bạc hà `#53E9B4`, chữ trắng, chữ phụ `#AEB8B4`. Mọi màu nằm ở `src/theme.ts`; chữ và biểu tượng bấm được đều đạt tương phản từ 4,5:1 trở lên.
+- Nút chính chuyển màu xanh lá. Mini player là thẻ nổi viền xanh. Bài đang phát có biểu tượng sóng nhạc màu bạc hà.
+- Tiêu đề lớn kiểu app Nhạc của iOS. Nhấn nút thì nút co nhẹ rồi bật lại (animation chạy trên native, không giật). Thanh tiến độ trôi mượt. Ảnh bìa co lại khi tạm dừng. Rung nhẹ (haptics) khi phát/dừng, chuyển bài, thả tim, nhập xong.
+
+### Nền theo màu từng bài (22/12/2026)
+
+- Giống Spotify: màn hình Đang phát và màn hình lời lấy màu nổi bật nhất trong ảnh bìa làm nền, chữ và nút màu trắng. Các màn hình khác và mini player theo màu chung của app.
+- Màu được làm đậm vừa đủ để chữ trắng luôn dễ đọc (cả chữ phụ hơi mờ cũng đạt tương phản 4,5:1). Khi xem lời, nền tối thêm một chút.
+- Bài không có ảnh bìa có màu cố định tính từ tên file gốc, nên sửa tên bài không làm đổi màu. Chuyển bài thì màu cũ hòa dần sang màu mới trong 0,6 giây.
+- Màu tính một lần rồi lưu vào cột `color` của bảng `songs` (DB phiên bản 3).
+
+### Lời bài hát tự tìm trên LRCLIB
+
+- Khi một bài bắt đầu phát, app tìm lời trên LRCLIB (`https://lrclib.net/api/search`, miễn phí, không cần khóa). Tìm lần lượt "tên bài + ca sĩ", rồi chỉ "tên bài". Trước khi tìm, app làm sạch tên file (bỏ "snapvideo", "(Official MV)", số ID…).
+- Chỉ nhận kết quả khi tên bài khớp (so không dấu) và **thời lượng lệch không quá 10 giây**. Bản cover/remix dài khác bản gốc sẽ không bị gán lời của bản gốc, vì lời sẽ chạy lệch.
+- Kết quả lưu vào bảng `lyrics` (DB phiên bản 2 có thêm cột `source`). Bài không tìm thấy được ghi lại, 7 ngày sau mới tìm lại. Màn hình lời có nút "Tìm lại".
+- Cách hiển thị lời: xem "Màn hình lời phủ kín" ngay dưới.
+- Lời có mốc thời gian sẽ chạy theo nhạc (tự cuộn, chạm câu để tua). Lời không có mốc thì hiện tĩnh. Không có lời thì báo nhẹ "Bài này chưa có lời".
+- Riêng tư: tên bài và ca sĩ được gửi tới lrclib.net để tìm lời. Không gửi file nhạc.
+- Thử ngày 21/12/2026: bài V-pop phổ biến (Sơn Tùng…) có lời. Các bản cover trong máy bạn (Bóng Phù Hoa 5:53 và 7:01) không có, vì kho chỉ có bản gốc dài 4:35.
+
+### Màn hình Đang phát phủ kín (22/12/2026)
+
+- Chạm một bài trong danh sách thì phát bài đó và mở luôn màn hình Đang phát, trượt từ dưới lên, phủ kín iPhone. Thẻ mini player vẫn mở được màn hình này. Nút "Phát tất cả" thì ở lại danh sách.
+- Chạm lại bài đang phát (từ đúng danh sách đó) thì chỉ mở màn hình, không phát lại từ đầu; nếu đang tạm dừng thì phát tiếp.
+- Đóng bằng mũi tên hoặc vuốt xuống. Vùng vuốt tính từ mép trên tới ngay trên thanh tua (`gestureResponseDistance`), nên kéo thanh tua không làm màn hình trượt theo.
+- Kỹ thuật: route `player` là màn hình thường (không phải modal) với `gestureDirection: 'vertical'`. Cả app đặt nền tối (`userInterfaceStyle: "dark"` trong `app.json`), nên chữ giờ và pin màu trắng, bàn phím và hộp thoại cũng tối ở mọi màn hình.
+
+### Màn hình lời phủ kín (22/12/2026)
+
+- Giống Spotify: bấm biểu tượng lời ở màn hình Đang phát thì mở một màn hình riêng phủ kín iPhone (`src/app/lyrics.tsx`), hiện dần lên. **Thay cho** kiểu lời nằm trong màn hình Đang phát với nền xanh navy.
+- Bố cục: trên cùng là nút đóng, tên bài và ca sĩ, nút sửa lời; ở giữa là lời, chữ 30, hai mép trên dưới mờ dần; dưới cùng là thanh tua và nút trước/phát/sau.
+- Nền là màu của bài, tối hơn màn hình Đang phát 25%. Câu đang hát trắng 100% và phóng to nhẹ, câu sắp tới 60%, câu đã hát 50%; mọi câu đều đạt tương phản ít nhất 3:1 (mức cho chữ to), có test trong `palette.test.ts`.
+- Đang phát nhạc thì màn hình iPhone không tự tắt trong lúc xem lời. Nếu có hẹn giờ ngủ thì vẫn để máy tự tắt màn hình.
+- Kỹ thuật: route phải là file `lyrics.tsx`, không đặt `lyrics/index.tsx`, vì `/lyrics/index` sẽ rơi vào trang sửa lời `lyrics/[songId]`.
+
+### Sửa tên bài hát (22/12/2026)
+
+- Mỗi bài có nút **⋯** (ở danh sách và ở màn hình Đang phát): "Sửa tên bài hát" và "Thêm hoặc sửa lời".
+- Màn hình sửa có hai ô: tên bài và ca sĩ, kèm tên file gốc để dễ nhận ra. File nhạc không bị sửa.
+- Lưu xong thì danh sách, màn hình khóa và các máy cùng tài khoản đổi theo. Bài trước đó không tìm được lời thì app tìm lại theo tên mới.
+
+### Kho online: tài khoản, nghe online, tải về (Supabase, 22/12/2026)
+
+Làm trước bản cài thật (M2) theo ý bạn. Không đăng nhập thì app vẫn chạy như cũ với nhạc trong máy.
+
+- **Tài khoản:** đăng ký, đăng nhập bằng email và mật khẩu, nút ở góc trên tab Bài hát. Phiên đăng nhập lưu trong máy, mất mạng vẫn nhớ.
+- **Gửi lên:** app tự gửi file nhạc, ảnh bìa, tên, tim và lời. Mặc định chỉ gửi khi có Wi-Fi, tắt được ở màn hình tài khoản. Bài chỉ hiện trên kho khi file đã lên xong.
+- **Máy khác:** đăng nhập là thấy cả danh sách. Bấm bài thì nghe online qua đường dẫn riêng có thời hạn; nút tải về để nghe khi không có mạng. Mất mạng thì bài chưa tải hiện mờ.
+- **Cùng một file thêm trên hai máy** (trùng tên file gốc và dung lượng) thì gộp thành một bài.
+- **Hai máy cùng sửa một bài:** lần sửa sau cùng thắng. Mỗi lần sửa luôn được tính là mới hơn bản mà nó sửa, nên đồng hồ hai máy lệch nhau cũng không mất. Lời bạn tự nhập luôn thắng lời tự tìm.
+- **Đăng xuất:** bài đã có file trong máy ở lại, bài chỉ có trên kho rời danh sách; đăng nhập lại là có lại.
+- **Bảo mật:** `supabase/schema.sql` bật RLS cho bảng và file, mỗi tài khoản chỉ chạm được dữ liệu của mình. App chỉ chứa khóa publishable; workflow dựng app từ chối mọi loại khóa khác.
+- **Giới hạn gói miễn phí:** 1 GB (khoảng 200 bài), tải xuống 5 GB mỗi tháng, 50 MB mỗi file, tự tạm dừng sau 1 tuần không dùng. Cách tạo kho: [huong-dan-supabase.md](huong-dan-supabase.md).
+- **Chưa có:** xóa bài (cần dấu "đã xóa" trên kho để máy khác xóa theo), đặt lại mật khẩu trong app, nhớ hàng chờ tải về sau khi tắt app.
+
 ## Tham khảo
 
 - Tài liệu expo-audio (SDK 58): phát nền, màn hình khóa, playlist: https://docs.expo.dev/versions/latest/sdk/audio/
+- LRCLIB API: https://lrclib.net/docs
+- Bảng giá Supabase: https://supabase.com/pricing
+- Giới hạn GitHub Actions (máy macOS miễn phí cho repo công khai): https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - Expo SDK 58: https://expo.dev/changelog/sdk-58
 - Cấu hình build EAS (`eas.json`): https://docs.expo.dev/build/eas-json/
 - Web app trên iPhone mất tiếng khi khóa màn hình: https://developer.apple.com/forums/thread/762582 và https://bugs.webkit.org/show_bug.cgi?id=198277

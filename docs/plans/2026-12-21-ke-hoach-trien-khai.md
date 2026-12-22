@@ -12,7 +12,21 @@
 | 0.1 Tạo project Expo | Xong 21/12/2026: Node 24.22.3, Expo SDK 58.1, React Native 0.88, màn hình "Xin chào" |
 | 0.2 Thư viện và Jest | Xong 21/12/2026: đủ thư viện, ESLint, test `formatTime` xanh, `expo-doctor` 20/20 |
 | 0.3 Thử phát nhạc | Xong 21/12/2026: chọn **cách 1** (playlist `expo-audio`). Expo Go không phát nhạc nền, nên phát nền chỉ kiểm được ở M2. Chi tiết: [ghi-chu-thu-nghiem.md](ghi-chu-thu-nghiem.md) |
-| M1 | Chưa bắt đầu |
+| M1 Nhập nhạc, thư viện, phát cơ bản | Xong 21/12/2026, đã thử trên iPhone qua Expo Go: nhập, phát, chuyển bài, tua đều chạy. Thêm nút "Nhập MP3" có chữ ở đầu danh sách, vì nút bánh răng của Expo Go che nút **+** trên thanh tiêu đề |
+| 3.3 Yêu thích (làm sớm) | Xong 21/12/2026: nút tim ở mỗi bài và ở màn hình Đang phát, tab Yêu thích phát được danh sách riêng |
+| Giao diện trắng – xanh dương | Xong 21/12/2026 (thiết kế mục 17): tiêu đề lớn, mini player dạng thẻ nổi, nút co giãn, rung nhẹ, màn hình Đang phát có nền chuyển màu. Đã thử ổn trên iPhone. Ngày 22/12/2026 đổi sang màu khác, xem dòng "Giao diện xanh đen" |
+| Lời bài hát tự tìm (thay M6) | Xong 21/12/2026: tự tìm trên LRCLIB, lọc theo tên và thời lượng, lời chạy theo nhạc, chạm câu để tua; DB lên phiên bản 2; 81 test xanh. Đã thử ổn trên iPhone |
+| Chỉnh giao diện theo góp ý | Xong 21/12/2026: nút "Thêm nhạc"; nút tua ±10 giây dạng mũi tên vòng nằm cạnh cụm phát; ảnh bìa lắc nhẹ, "thở" và trôi khi phát; nền màn hình Đang phát lấy màu từ ảnh bìa làm mờ. **Chờ thử trên iPhone** |
+| M5 Hẹn giờ đi ngủ (làm sớm) | Xong 21/12/2026: 5–90 phút, "Hết bài này", tự chọn số phút; nhỏ dần 30 giây cuối (5 giây với "Hết bài này"); nút trên màn hình Đang phát hiện giờ còn lại; mini player có biểu tượng trăng. Trong Expo Go chỉ thử được khi màn hình sáng. **Chờ thử trên iPhone** |
+| Nền theo màu từng bài (kiểu Spotify) | Xong 22/12/2026: lấy màu nổi bật từ ảnh bìa (src/color/), lưu cột `songs.color` (DB phiên bản 3); bài không có ảnh có màu riêng theo tên file gốc. Màn hình Đang phát và màn hình lời đổi màu mượt theo bài. **Chờ thử trên iPhone** |
+| Kiểu hiển thị lời | Xong 21/12/2026: nền xanh navy chữ trắng khi xem lời, chuyển cảnh mượt, câu đang hát sáng và phóng to nhẹ. **Chờ thử trên iPhone** |
+| Màn hình lời phủ kín (kiểu Spotify) | Xong 22/12/2026 (thiết kế mục 17): nút lời ở màn hình Đang phát mở `src/app/lyrics.tsx`, phủ kín iPhone, nền theo màu bài, chữ 30, có thanh tua và nút trước/phát/sau; giữ màn hình sáng khi đang phát. Đã thử trên iPhone, đúng ý |
+| Màn hình Đang phát phủ kín | Xong 22/12/2026 (thiết kế mục 17): chạm một bài thì phát và mở luôn màn hình Đang phát phủ kín iPhone; vuốt xuống để đóng; chạm lại bài đang phát thì không phát lại từ đầu. 124 test xanh. Đã thử trên iPhone, đúng ý |
+| Thêm/sửa lời bằng tay (Task 6.2–6.3) | Xong 21/12/2026: màn hình `lyrics/[songId]` có 3 mục: Tìm lời (chọn kết quả, báo lệch độ dài), Dán lời (lời thường hoặc LRC), Canh giờ (chạm theo câu, hoàn tác). 104 test xanh. **Chờ thử trên iPhone** |
+| Sửa tên bài hát (Task 7.1, làm sớm) | Xong 22/12/2026 (thiết kế mục 17): nút **⋯** ở mỗi bài và ở màn hình Đang phát, màn hình `song/[songId]` sửa tên và ca sĩ. **Chờ thử trên iPhone** |
+| Giao diện xanh đen – xanh bạc hà | Xong 22/12/2026 (thiết kế mục 17): đổi toàn bộ màu theo ảnh mẫu, giữ nguyên bố cục; màn hình Đang phát và lời vẫn theo màu bài. **Chờ thử trên iPhone** |
+| M2b Tài khoản, nghe online, tải về (làm trước M2) | Code xong 22/12/2026, 270 test xanh, đã thử cả app với hai máy giả lập và một kho giả lập. **Chờ bạn tạo kho Supabase** theo [huong-dan-supabase.md](huong-dan-supabase.md), rồi thử thật |
+| M2 Bản cài thật | Làm ngay sau M2b. Workflow `.github/workflows/ios-unsigned.yml` đã viết. Chờ repo GitHub công khai, rồi cài bằng Sideloadly |
 
 ## Ghi chú kỹ thuật (cập nhật 21/12/2026)
 
@@ -21,6 +35,12 @@
 - TypeScript 6 không tự nạp `@types/*`, nên `tsconfig.json` khai báo `"types": ["jest"]`.
 - ESLint của React (`react-hooks/immutability`) cấm gán thuộc tính trên giá trị trả về từ hook (ví dụ `playlist.volume = 0.5`). Hãy gán trong hàm hoặc module ngoài component; `PlayerEngine` sẽ làm việc này.
 - `expo-audio` cần `expo-asset` (đã cài). Plugin `expo-audio` đặt `microphonePermission: false` vì app không thu âm.
+- M1 khác kế hoạch ở vài điểm nhỏ:
+  - DB mở một lần bằng `getDatabase()` (`src/db/database.ts`) thay vì `SQLiteProvider`, để cả store và bộ phát (ngoài React) dùng chung. File DB nằm trong `Documents/.library/`.
+  - Không cần `relativeFrom`/`joinUri`: `libraryUri()` ghép đường dẫn tương đối với thư mục `.library`.
+  - Icon dùng `@expo/vector-icons` (cần thêm `expo-font`). Tab lấy từ `expo-router/js-tabs` để gắn mini player phía trên `BottomTabBar`.
+  - Ở React Native 0.88, `color` của icon tab có kiểu `ColorValue` (có cả số), nên icon tự chọn màu theo `focused`.
+  - Bộ phát nạp **toàn bộ** danh sách vào playlist native. Cần thử với vài trăm bài ở M7; nếu chậm thì chỉ nạp một đoạn quanh bài đang phát.
 - Đã đọc API `expo-audio` 58.0.12 trong máy: `AudioPlaylist` có `next`, `previous`, `skipTo`, `seekTo`, `add`, `insert`, `remove`, `clear`, `loop` (`'none' | 'single' | 'all'`), `volume`, `setActiveForLockScreen(active, metadata, { showNextTrack, showPreviousTrack })`, `updateLockScreenMetadata`; sự kiện `trackChanged` và `playlistStatusUpdate` (có `didJustFinish`). Có cả `createAudioPlaylist()` để tạo playlist ngoài React.
 
 ## Việc bạn cần tự làm
@@ -31,6 +51,7 @@ Những việc này cần chính bạn làm, vì là cài app trên điện tho�
 |---|---|
 | Trước M0 | Cài **Expo Go** từ App Store trên iPhone; iPhone và máy tính dùng chung Wi-Fi |
 | Trước M0 | Chuẩn bị 5–10 file MP3 để thử: có file có ảnh bìa, có file tên tiếng Việt, có file không có tag |
+| M2b | Tạo kho **Supabase** (miễn phí) theo [huong-dan-supabase.md](huong-dan-supabase.md), gửi mình Project URL và khóa publishable |
 | Trước M2 | Tạo tài khoản **GitHub** (miễn phí) |
 | Trước M2 | Cài **Sideloadly** trên Windows (cần iTunes và iCloud bản tải từ apple.com, không dùng bản Microsoft Store), hoặc dùng **3uTools** bạn đang có |
 | M2 | Đăng nhập Apple ID trong Sideloadly hoặc 3uTools; trên iPhone bật Chế độ nhà phát triển và tin cậy chứng chỉ |
@@ -81,7 +102,7 @@ Những việc này cần chính bạn làm, vì là cài app trên điện tho�
    ```json
    {
      "expo": {
-       "name": "Nghe Nhạc",
+       "name": "LSR MUSIC",
        "slug": "nghe-nhac",
        "scheme": "nghenhac",
        "userInterfaceStyle": "dark",
@@ -287,7 +308,7 @@ jobs:
 
 Ghi chú:
 
-- Tên workspace được dò tự động, nên tên app có dấu ("Nghe Nhạc") không làm hỏng lệnh build.
+- Tên workspace được dò tự động, nên tên app có dấu cách ("LSR MUSIC") không làm hỏng lệnh build.
 - Nếu build báo sai phiên bản Xcode, thêm một bước `sudo xcode-select -s /Applications/Xcode_<phiên bản>.app` theo yêu cầu của Expo SDK 58. Nếu GitHub báo action đã cũ thì đổi `@v4` sang bản mới nhất.
 - Đẩy code lên GitHub là đưa code ra ngoài máy: mình sẽ hỏi bạn trước khi push. Repo **công khai** được dùng máy macOS miễn phí; repo **riêng tư** chỉ có số phút miễn phí giới hạn mỗi tháng. File MP3 không lên repo vì `.gitignore` đã chặn `*.mp3`.
 
@@ -300,7 +321,7 @@ Ghi chú:
 3. Trên iPhone: **Cài đặt → Cài đặt chung → Quản lý VPN & thiết bị** → tin cậy Apple ID của bạn. **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** → bật, rồi khởi động lại máy.
 4. **Ký lại sau 7 ngày:** làm lại bước 2 với cùng Apple ID. App được cài đè, nhạc và dữ liệu vẫn còn.
 
-**Xong khi:** app "Nghe Nhạc" mở được trên iPhone khi không cắm máy tính.
+**Xong khi:** app "LSR MUSIC" mở được trên iPhone khi không cắm máy tính.
 
 ### Task 2.3 — Phát nền và màn hình khóa
 
@@ -320,9 +341,36 @@ Ghi chú:
 - Quét khi mở app, khi app quay lại từ nền (`AppState` chuyển sang `active`), và khi kéo để làm mới danh sách.
 - Ẩn nút quét khi chạy trong Expo Go (`Constants.executionEnvironment === ExecutionEnvironment.StoreClient`).
 
-**Xong khi (bản thật):** dùng 3uTools mở mục quản lý file của app Nghe Nhạc, chép 3 file MP3 vào `Nhac moi`, mở app thì thấy 3 bài. Cách khác: app Tệp → Trên iPhone → Nghe Nhạc → Nhac moi.
+**Xong khi (bản thật):** dùng 3uTools mở mục quản lý file của app LSR MUSIC, chép 3 file MP3 vào `Nhac moi`, mở app thì thấy 3 bài. Cách khác: app Tệp → Trên iPhone → LSR MUSIC → Nhac moi.
 
 ---
+
+## M2b — Tài khoản, nghe online, tải về (Supabase)
+
+> **Cập nhật 22/12/2026:** làm trước M2 theo ý bạn. Code đã xong, chờ kho Supabase thật.
+
+Mục tiêu: đăng ký, đăng nhập bằng email; đổi sang iPhone khác, đăng nhập đúng tài khoản thì vẫn còn nhạc, yêu thích, tên đã sửa và lời; nghe online hoặc tải về nghe offline. Cách hoạt động và giới hạn: thiết kế mục 17.
+
+**Việc bạn cần làm:** theo [huong-dan-supabase.md](huong-dan-supabase.md), rồi gửi mình **Project URL** và khóa **publishable** (`sb_publishable_…`). Khóa này được phép nằm trong app vì quyền truy cập do RLS chặn. Tuyệt đối không gửi khóa `sb_secret_…` hoặc `service_role`.
+
+Phần đã làm:
+
+1. **Cơ sở dữ liệu trên Supabase:** `supabase/schema.sql` tạo bảng `songs`, `lyrics` và nơi chứa file riêng tư `library`, đường dẫn `<user_id>/music/<song_id>.mp3` và `<user_id>/covers/…`, đều bật RLS.
+2. **Tài khoản:** `src/cloud/account.ts`, màn hình `src/app/account.tsx`.
+3. **Đồng bộ:** `src/cloud/sync.ts` (một lượt), `merge.ts` (quyết định gửi gì, lấy gì), `syncRunner.ts` (khi nào chạy).
+4. **Nghe online và tải về:** `src/player/sources.ts`, `streamGuard.ts`, `src/cloud/downloads.ts`.
+
+Bước còn lại khi có kho thật:
+
+1. Ghi hai thông tin vào `nghe-nhac/.env.local` (không lên Git), khởi động lại Expo:
+
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://….supabase.co
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+   ```
+
+2. Bạn đăng ký tài khoản trong app, thử theo mục "Kho online" ở danh sách kiểm tra cuối file.
+3. Ở M2: thêm hai thông tin này vào GitHub (Settings → Secrets and variables → Actions).
 
 ## M3 — Ngẫu nhiên, lặp lại, yêu thích, tìm kiếm
 
@@ -412,6 +460,8 @@ Test:
 
 ## M6 — Lời bài hát
 
+> **Cập nhật 21/12/2026:** đã làm theo cách khác. Lời được tự tìm trên LRCLIB (`src/lyrics/lrclib.ts`, `match.ts`, `src/stores/lyricsStore.ts`, `src/components/LyricsView.tsx`). Task 6.1 (LRC) và Task 6.4 (lời chạy theo nhạc) đã xong. Task 6.2–6.3 (dán lời, canh giờ bằng tay) cũng đã xong ngày 21/12/2026, kèm mục tự tìm lời trên mạng (`src/app/lyrics/[songId].tsx`).
+
 ### Task 6.1 — Định dạng LRC (TDD)
 
 File: `src/lyrics/lrc.ts`, `src/lyrics/lrc.test.ts`.
@@ -465,7 +515,9 @@ File: `src/lyrics/syncSession.ts`, `src/lyrics/syncSession.test.ts`. Một reduc
 
 ### Task 7.1 — Menu bài hát
 
-Thêm vào album · Lời bài hát · Yêu thích · Xóa (hỏi xác nhận; xóa file nhạc, ảnh bìa và dữ liệu). Tùy chọn: Sửa tên bài và ca sĩ, dành cho file có tag lỗi font.
+> **Cập nhật 22/12/2026:** đã có nút **⋯** ở mỗi bài với "Sửa tên bài hát" và "Thêm hoặc sửa lời" (`src/components/SongMenuButton.tsx`). Còn lại: thêm vào album và xóa bài.
+
+Thêm vào album · Xóa (hỏi xác nhận; xóa file nhạc, ảnh bìa và dữ liệu; bài đã lên kho online thì cần dấu "đã xóa" để máy khác xóa theo).
 
 ### Task 7.2 — Xử lý lỗi
 
@@ -475,7 +527,7 @@ Thêm vào album · Lời bài hát · Yêu thích · Xóa (hỏi xác nhận; x
 
 ### Task 7.3 — Giao diện
 
-Trạng thái trống, đang tải, biểu tượng app, màu nền tối thống nhất.
+Biểu tượng app (đang là biểu tượng mặc định của Expo).
 
 ### Task 7.4 — Bản dùng hằng ngày
 
@@ -495,6 +547,8 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 
 - [ ] Phát, tạm dừng, bài sau, bài trước (đã nghe quá 3 giây thì về đầu bài)
 - [ ] Tua bằng thanh kéo và bằng nút ±10 giây
+- [ ] Chạm một bài: màn hình Đang phát phủ kín; vuốt xuống từ ảnh bìa thì đóng; kéo thanh tua không làm màn hình trượt xuống
+- [ ] Chữ giờ và pin màu trắng, bàn phím tối ở mọi màn hình; mở app không bị lóe trắng
 - [ ] Hết bài tự sang bài; lặp một bài; lặp tất cả; tắt lặp thì dừng ở cuối danh sách
 - [ ] Bật, tắt ngẫu nhiên mà vẫn nghe đúng bài đang phát
 
@@ -513,6 +567,9 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 
 - [ ] Dán lời, canh giờ, lưu; lời chạy khớp nhạc
 - [ ] Chạm vào câu thì tua tới câu đó
+- [ ] Mở lời giữa bài: phủ kín màn hình và nhảy ngay tới câu đang hát
+- [ ] Đang xem lời mà chuyển bài: tên bài, lời và màu nền đổi theo, không lộ màu cũ ở hai mép
+- [ ] Đang xem lời và phát nhạc: màn hình không tự tắt; có hẹn giờ ngủ thì vẫn tự tắt
 
 **Album, tìm kiếm, yêu thích**
 
@@ -520,6 +577,20 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 - [ ] Nhập file có tag album → tự vào đúng album
 - [ ] Gõ "nguoi" ra bài "Người…"
 - [ ] Thả tim → bài có trong tab Yêu thích
+
+**Sửa tên**
+
+- [ ] Bấm **⋯** → Sửa tên bài hát: danh sách, màn hình Đang phát và màn hình khóa đổi theo
+- [ ] Bài chưa có lời, sửa đúng tên → tự tìm được lời
+
+**Kho online**
+
+- [ ] Đăng ký → bài trong máy được gửi lên (đang bật Wi-Fi), màn hình tài khoản báo đã lưu
+- [ ] Máy khác hoặc app cài lại: đăng nhập → thấy đủ bài, tim, tên đã sửa, lời
+- [ ] Bấm bài chưa tải → nghe online, cả khi khóa màn hình
+- [ ] Tải về, bật chế độ máy bay → bài đã tải vẫn phát, bài chưa tải hiện mờ
+- [ ] Đang nghe online mà mất mạng → tự sang bài đã tải, có mạng lại thì nghe tiếp được
+- [ ] Đăng xuất → bài có file trong máy vẫn còn
 
 **Dài hạn**
 
