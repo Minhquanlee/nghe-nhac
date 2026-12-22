@@ -9,11 +9,13 @@ Chỉ tải app từ trang trên. Bản cập nhật cài đè lên bản cũ, n
 Làm ngay trên điện thoại, khoảng 2 phút. Cần Android 7 trở lên.
 
 1. Mở https://github.com/Minhquanlee/nghe-nhac/releases/latest, bấm **LSR-MUSIC.apk** để tải. Nếu trình duyệt báo file có thể gây hại thì chọn **Vẫn tải xuống**: máy báo vậy với mọi app không lấy từ CH Play.
-2. Mở file vừa tải.
-3. Máy hỏi quyền cài app từ nguồn này: bấm **Cài đặt**, bật **Cho phép từ nguồn này**, rồi quay lại.
-4. Bấm **Cài đặt**, xong thì bấm **Mở**.
+2. Tải xong, bấm **Mở** ở thông báo của trình duyệt. Thông báo đã tắt thì trong Chrome bấm **⋮ → Tệp đã tải xuống → LSR-MUSIC.apk**.
+3. Lần đầu, máy nói chưa được phép cài app từ nguồn này: bấm **Cài đặt**, bật **Cho phép từ nguồn này**. Nếu máy không tự hỏi tiếp thì bấm quay lại.
+4. Máy hỏi có muốn cài ứng dụng này không: bấm **Cài đặt**.
+5. Nếu Google Play Protect khuyên quét ứng dụng: bấm **Quét ứng dụng** (Scan app), chờ khoảng nửa phút, máy báo app an toàn thì bấm **Cài đặt** (Install).
+6. Bấm **Mở**.
 
-**Nhạc bị tắt khi khóa máy lâu?** App vẫn phát khi bạn ra màn hình chính hoặc khóa máy. Nhưng vài hãng (Xiaomi, Oppo, Vivo, Realme, Samsung…) hay tự tắt app chạy nền để tiết kiệm pin. Khi đó mở **Cài đặt → Ứng dụng → LSR MUSIC → Pin** và chọn **Không hạn chế**.
+**Nhạc bị tắt khi khóa máy lâu?** App vẫn phát khi bạn ra màn hình chính hoặc khóa máy. Nhưng vài hãng (Xiaomi, Oppo, Vivo, Realme, Samsung…) hay tự tắt app chạy nền để tiết kiệm pin. Khi đó mở **Cài đặt → Ứng dụng → LSR MUSIC → Pin** (có máy ghi **Mức sử dụng pin của ứng dụng → Cho phép sử dụng ở chế độ nền**) và chọn **Không hạn chế**.
 
 **Từ năm 2027** Google siết dần việc cài app không qua CH Play. Khi quy định tới Việt Nam, cách cài ở trên sẽ thêm vài bước. App đã cài thì vẫn dùng bình thường. Chi tiết: https://developer.android.com/developer-verification
 
@@ -48,6 +50,7 @@ Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết 
 ## Thêm nhạc
 
 - **Cả hai máy:** bấm **Thêm nhạc** trong app rồi chọn file MP3 hoặc M4A. Chọn được nhiều file một lúc.
+- **Android, không thấy file nhạc:** bấm **☰** ở góc trên bên trái, chọn **Âm thanh** hoặc **Tệp đã tải xuống**. Muốn chọn nhiều bài thì nhấn giữ bài đầu, chạm các bài khác, rồi bấm **Chọn**.
 - **iPhone, chép từ máy tính bằng 3uTools:** mở phần quản lý file của app LSR MUSIC, chép nhạc vào thư mục **Nhac moi**, rồi mở app. App tự thêm vào thư viện.
 
 ## Dùng chung nhạc trên nhiều máy

@@ -71,17 +71,23 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npx expo prebuild --platform android --clean
+      # "Legacy packaging" compresses the native code: a smaller download, and the app also runs on
+      # virtual phones in a computer.
       - name: Build for phones (64 and 32 bit)
         working-directory: nghe-nhac/android
-        run: ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --console=plain \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true
       - name: Check the app
         run: |
           APK="$RUNNER_TEMP/LSR-MUSIC.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$APK"
           unzip -p "$APK" assets/index.android.bundle | grep -aq 'supabase\.co' || { echo '::error::The online library is missing: see nghe-nhac/.env'; exit 1; }
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
+          "$TOOLS/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > manifest.txt
+          grep -A 6 'AudioControlsService' manifest.txt | grep -q 'stopWithTask' || { echo '::error::Music would stop with the app: see nghe-nhac/plugins/playAfterSwipe.js'; exit 1; }
           # Android installs an update only when it is signed with the same key as the app on the
           # phone. This is the public key of the Expo template, which also signs release builds.
-          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)
           "$TOOLS/apksigner" verify --print-certs "$APK" | tee certificate.txt
           grep -q 'fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' certificate.txt || { echo '::error::The signing key has changed: phones will refuse this update'; exit 1; }
           "$TOOLS/aapt2" dump badging "$APK" | grep -E "^(package|application-label:|sdkVersion|targetSdkVersion|uses-permission|native-code)"
@@ -124,6 +130,7 @@ jobs:
           cp -R "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/Payload/"
           APP=$(ls -d "$RUNNER_TEMP"/Payload/*.app)
           grep -aq 'supabase\.co' "$APP/main.jsbundle" || { echo '::error::The online library is missing: see nghe-nhac/.env'; exit 1; }
+          plutil -extract UIBackgroundModes xml1 -o - "$APP/Info.plist" | grep -q '<string>audio</string>' || { echo '::error::Music would stop when the phone is locked: see expo-audio in nghe-nhac/app.json'; exit 1; }
           plutil -p "$APP/Info.plist" | grep -E 'CFBundle(DisplayName|Identifier|ShortVersionString|Executable)"|MinimumOSVersion|UIBackgroundModes|UIFileSharingEnabled|audio'
           lipo -info "$APP/$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")"
           cd "$RUNNER_TEMP"
@@ -156,9 +163,10 @@ jobs:
           merge-multiple: true
       - name: Create the release
         run: |
+          FILES="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
           {
-            echo "- **Android:** mở trang này trên điện thoại, bấm **LSR-MUSIC.apk** để tải rồi cài."
-            echo "- **iPhone:** tải **LSR-MUSIC.ipa** về máy tính, rồi cài bằng Sideloadly."
+            echo "- **Android:** mở trang này trên điện thoại, bấm **[LSR-MUSIC.apk]($FILES/LSR-MUSIC.apk)** để tải rồi cài."
+            echo "- **iPhone:** tải **[LSR-MUSIC.ipa]($FILES/LSR-MUSIC.ipa)** về máy tính, rồi cài bằng Sideloadly."
             echo
             echo "[Hướng dẫn cài từng bước]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/huong-dan-cai-dat.md). Cài đè lên bản cũ thì nhạc, album và lời vẫn còn."
           } > notes.md
