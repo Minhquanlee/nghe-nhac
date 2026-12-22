@@ -1,4 +1,4 @@
-# Kế hoạch triển khai: App nghe nhạc cho iPhone
+# Kế hoạch triển khai: App nghe nhạc LSR MUSIC
 
 - **Dựa trên:** [thiết kế](2026-12-21-thiet-ke-app-nghe-nhac.md)
 - **Cách làm:** 8 mốc, từ M0 đến M7. Mỗi task nhỏ, làm xong là chạy hoặc kiểm tra được ngay. Logic thuần viết test trước rồi mới code (TDD); Jest chạy trên Windows.
@@ -25,8 +25,12 @@
 | Thêm/sửa lời bằng tay (Task 6.2–6.3) | Xong 21/12/2026: màn hình `lyrics/[songId]` có 3 mục: Tìm lời (chọn kết quả, báo lệch độ dài), Dán lời (lời thường hoặc LRC), Canh giờ (chạm theo câu, hoàn tác). 104 test xanh. **Chờ thử trên iPhone** |
 | Sửa tên bài hát (Task 7.1, làm sớm) | Xong 22/12/2026 (thiết kế mục 17): nút **⋯** ở mỗi bài và ở màn hình Đang phát, màn hình `song/[songId]` sửa tên và ca sĩ. **Chờ thử trên iPhone** |
 | Giao diện xanh đen – xanh bạc hà | Xong 22/12/2026 (thiết kế mục 17): đổi toàn bộ màu theo ảnh mẫu, giữ nguyên bố cục; màn hình Đang phát và lời vẫn theo màu bài. **Chờ thử trên iPhone** |
-| M2b Tài khoản, nghe online, tải về (làm trước M2) | Code xong 22/12/2026, 270 test xanh, đã thử cả app với hai máy giả lập và một kho giả lập. **Chờ bạn tạo kho Supabase** theo [huong-dan-supabase.md](huong-dan-supabase.md), rồi thử thật |
-| M2 Bản cài thật | Làm ngay sau M2b. Workflow `.github/workflows/ios-unsigned.yml` đã viết. Chờ repo GitHub công khai, rồi cài bằng Sideloadly |
+| M2b Tài khoản, nghe online, tải về (làm trước M2) | Xong 22/12/2026: kho Supabase đã tạo, quyền truy cập đã thử trên kho thật, đồng bộ đã thử với hai máy giả lập. **Chờ bạn đăng ký tài khoản trong app** rồi thử với hai máy thật |
+| M3 Ngẫu nhiên, lặp lại, tìm kiếm không dấu | Xong 22/12/2026 |
+| M4 Album | Xong 22/12/2026: tạo, đổi tên, đổi ảnh, thêm, bớt, sắp xếp, xóa; tự xếp khi có từ 2 bài cùng tên album (thiết kế mục 17) |
+| M7 Hoàn thiện | Xong 22/12/2026: đổi ảnh bìa, xóa bài, bỏ qua bài hỏng, màn hình báo lỗi có nút Thử lại, logo LSR MUSIC. 378 test xanh |
+| Bản cho Android | Đã xem hết các màn hình trên máy Android ảo (Android 15) ngày 22/12/2026 |
+| M2 Bản cài thật | Workflow `.github/workflows/build-app.yml` dựng cả `.apk` và `.ipa`. Đang chờ đưa code lên GitHub để dựng lần đầu |
 
 ## Ghi chú kỹ thuật (cập nhật 21/12/2026)
 
@@ -51,10 +55,8 @@ Những việc này cần chính bạn làm, vì là cài app trên điện tho�
 |---|---|
 | Trước M0 | Cài **Expo Go** từ App Store trên iPhone; iPhone và máy tính dùng chung Wi-Fi |
 | Trước M0 | Chuẩn bị 5–10 file MP3 để thử: có file có ảnh bìa, có file tên tiếng Việt, có file không có tag |
-| M2b | Tạo kho **Supabase** (miễn phí) theo [huong-dan-supabase.md](huong-dan-supabase.md), gửi mình Project URL và khóa publishable |
-| Trước M2 | Tạo tài khoản **GitHub** (miễn phí) |
-| Trước M2 | Cài **Sideloadly** trên Windows (cần iTunes và iCloud bản tải từ apple.com, không dùng bản Microsoft Store), hoặc dùng **3uTools** bạn đang có |
-| M2 | Đăng nhập Apple ID trong Sideloadly hoặc 3uTools; trên iPhone bật Chế độ nhà phát triển và tin cậy chứng chỉ |
+| M2 | Cài app lên điện thoại theo [huong-dan-cai-dat.md](../huong-dan-cai-dat.md). iPhone cần thêm Sideloadly và Apple ID của bạn |
+| M2b | Đăng ký tài khoản trong app, rồi tắt đăng ký mới trên Supabase để người lạ không dùng kho của bạn ([cách làm](huong-dan-supabase.md)) |
 
 ## Bản đồ các mốc
 
@@ -87,6 +89,7 @@ Những việc này cần chính bạn làm, vì là cài app trên điện tho�
    .expo/
    nghe-nhac/ios/
    nghe-nhac/android/
+   *.apk
    *.ipa
    *.mp3
    ```
@@ -104,9 +107,10 @@ Những việc này cần chính bạn làm, vì là cài app trên điện tho�
      "expo": {
        "name": "LSR MUSIC",
        "slug": "nghe-nhac",
-       "scheme": "nghenhac",
+       "scheme": "lsrmusic",
        "userInterfaceStyle": "dark",
-       "ios": { "bundleIdentifier": "com.nghenhac.app" },
+       "ios": { "bundleIdentifier": "io.github.minhquanlee.lsrmusic" },
+       "android": { "package": "io.github.minhquanlee.lsrmusic" },
        "plugins": ["expo-router"]
      }
    }
@@ -260,68 +264,22 @@ Test (dùng `rng` cố định để lần nào chạy cũng ra cùng kết qu�
 
 ## M2 — Bản cài thật (miễn phí, không cần Mac)
 
-### Task 2.1 — GitHub Actions build file .ipa chưa ký
+### Task 2.1 — GitHub Actions dựng file cài
 
-File `.github/workflows/ios-unsigned.yml` ở thư mục gốc `D:\app nghe nhac`:
+File `.github/workflows/build-app.yml` dựng `LSR-MUSIC.apk` cho Android và `LSR-MUSIC.ipa` (chưa ký) cho iPhone:
 
-```yaml
-name: iOS unsigned IPA
+- **Bản thử:** đẩy tag có dấu gạch ngang, ví dụ `v1.0.0-thu1`.
+- **Bản chính thức:** tăng `version` và `android.versionCode` trong `app.json`, commit, rồi đẩy tag như `v1.0.1`. Hai file cài tự lên trang Releases.
+- Repo **công khai** được dùng máy macOS miễn phí. File nhạc không lên repo vì `.gitignore` đã chặn.
+- SDK 58 cần Xcode 26.4 trở lên, nên workflow dùng máy `macos-26`. Khi nâng cấp Expo, xem lại dòng này.
 
-on:
-  workflow_dispatch:
+**Xong khi:** trang Releases có cả hai file.
 
-jobs:
-  build:
-    runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: nghe-nhac
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: nghe-nhac/package-lock.json
-      - run: npm ci
-      - name: Tạo project iOS
-        run: npx expo prebuild --platform ios --clean
-      - name: Build, không ký
-        run: |
-          WS=$(ls -d ios/*.xcworkspace | head -n 1)
-          SCHEME=$(basename "$WS" .xcworkspace)
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" \
-            -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-      - name: Đóng gói .ipa
-        run: |
-          mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/Payload/"
-          cd "$RUNNER_TEMP" && zip -qry NgheNhac-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NgheNhac-unsigned-ipa
-          path: ${{ runner.temp }}/NgheNhac-unsigned.ipa
-```
+### Task 2.2 — Cài lên điện thoại
 
-Ghi chú:
+Theo [huong-dan-cai-dat.md](../huong-dan-cai-dat.md).
 
-- Tên workspace được dò tự động, nên tên app có dấu cách ("LSR MUSIC") không làm hỏng lệnh build.
-- Nếu build báo sai phiên bản Xcode, thêm một bước `sudo xcode-select -s /Applications/Xcode_<phiên bản>.app` theo yêu cầu của Expo SDK 58. Nếu GitHub báo action đã cũ thì đổi `@v4` sang bản mới nhất.
-- Đẩy code lên GitHub là đưa code ra ngoài máy: mình sẽ hỏi bạn trước khi push. Repo **công khai** được dùng máy macOS miễn phí; repo **riêng tư** chỉ có số phút miễn phí giới hạn mỗi tháng. File MP3 không lên repo vì `.gitignore` đã chặn `*.mp3`.
-
-**Xong khi:** vào tab Actions, chạy "iOS unsigned IPA" (Run workflow), tải được artifact có file `NgheNhac-unsigned.ipa`.
-
-### Task 2.2 — Cài lên iPhone
-
-1. Tải artifact về, giải nén lấy file `.ipa`.
-2. Cắm iPhone vào máy tính, mở **Sideloadly**, kéo file `.ipa` vào, nhập Apple ID, bấm **Start**. Hoặc dùng 3uTools: ký file `.ipa` bằng Apple ID rồi cài.
-3. Trên iPhone: **Cài đặt → Cài đặt chung → Quản lý VPN & thiết bị** → tin cậy Apple ID của bạn. **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển** → bật, rồi khởi động lại máy.
-4. **Ký lại sau 7 ngày:** làm lại bước 2 với cùng Apple ID. App được cài đè, nhạc và dữ liệu vẫn còn.
-
-**Xong khi:** app "LSR MUSIC" mở được trên iPhone khi không cắm máy tính.
+**Xong khi:** app "LSR MUSIC" mở được trên iPhone và Android khi không cắm máy tính.
 
 ### Task 2.3 — Phát nền và màn hình khóa
 
@@ -337,9 +295,9 @@ Ghi chú:
 ### Task 2.4 — Chép nhạc qua 3uTools (thư mục "Nhac moi")
 
 - `app.json` → `ios.infoPlist`: `"UIFileSharingEnabled": true`, `"LSSupportsOpeningDocumentsInPlace": true`.
-- `src/library/scanner.ts`: tạo `Documents/Nhac moi/` nếu chưa có; tìm file `*.mp3` trong thư mục đó và trong thư mục gốc `Documents/`; nhập từng file bằng `importOne` (di chuyển, không chép đôi).
+- `src/library/inbox.ts`: tạo `Documents/Nhac moi/` nếu chưa có; tìm file `*.mp3`, `*.m4a` trong thư mục đó và trong thư mục gốc `Documents/`; nhập từng file bằng `importOne` (di chuyển, không chép đôi).
 - Quét khi mở app, khi app quay lại từ nền (`AppState` chuyển sang `active`), và khi kéo để làm mới danh sách.
-- Ẩn nút quét khi chạy trong Expo Go (`Constants.executionEnvironment === ExecutionEnvironment.StoreClient`).
+- Chỉ có trên iPhone và ở bản cài thật (`HAS_INBOX`).
 
 **Xong khi (bản thật):** dùng 3uTools mở mục quản lý file của app LSR MUSIC, chép 3 file MP3 vào `Nhac moi`, mở app thì thấy 3 bài. Cách khác: app Tệp → Trên iPhone → LSR MUSIC → Nhac moi.
 
@@ -347,30 +305,22 @@ Ghi chú:
 
 ## M2b — Tài khoản, nghe online, tải về (Supabase)
 
-> **Cập nhật 22/12/2026:** làm trước M2 theo ý bạn. Code đã xong, chờ kho Supabase thật.
+> **Cập nhật 22/12/2026:** làm trước M2 theo ý bạn. Đã xong, kho Supabase đã tạo.
 
-Mục tiêu: đăng ký, đăng nhập bằng email; đổi sang iPhone khác, đăng nhập đúng tài khoản thì vẫn còn nhạc, yêu thích, tên đã sửa và lời; nghe online hoặc tải về nghe offline. Cách hoạt động và giới hạn: thiết kế mục 17.
-
-**Việc bạn cần làm:** theo [huong-dan-supabase.md](huong-dan-supabase.md), rồi gửi mình **Project URL** và khóa **publishable** (`sb_publishable_…`). Khóa này được phép nằm trong app vì quyền truy cập do RLS chặn. Tuyệt đối không gửi khóa `sb_secret_…` hoặc `service_role`.
+Mục tiêu: đăng ký, đăng nhập bằng email; đổi sang máy khác, đăng nhập đúng tài khoản thì vẫn còn nhạc, yêu thích, tên đã sửa và lời; nghe online hoặc tải về nghe offline. Cách hoạt động và giới hạn: thiết kế mục 17.
 
 Phần đã làm:
 
-1. **Cơ sở dữ liệu trên Supabase:** `supabase/schema.sql` tạo bảng `songs`, `lyrics` và nơi chứa file riêng tư `library`, đường dẫn `<user_id>/music/<song_id>.mp3` và `<user_id>/covers/…`, đều bật RLS.
+1. **Cơ sở dữ liệu trên Supabase:** `supabase/schema.sql` tạo bảng `songs`, `lyrics`, `albums`, `deletions` và nơi chứa file riêng tư `library`, đường dẫn `<user_id>/music/<song_id>.mp3` và `<user_id>/covers/…`, đều bật RLS.
 2. **Tài khoản:** `src/cloud/account.ts`, màn hình `src/app/account.tsx`.
 3. **Đồng bộ:** `src/cloud/sync.ts` (một lượt), `merge.ts` (quyết định gửi gì, lấy gì), `syncRunner.ts` (khi nào chạy).
-4. **Nghe online và tải về:** `src/player/sources.ts`, `streamGuard.ts`, `src/cloud/downloads.ts`.
+4. **Nghe online và tải về:** `src/player/sources.ts`, `silenceGuard.ts`, `src/cloud/downloads.ts`.
 
-Bước còn lại khi có kho thật:
+Địa chỉ kho và khóa publishable nằm trong `nghe-nhac/.env`. Khóa này được phép công khai vì quyền truy cập do RLS chặn. Tuyệt đối không ghi khóa `sb_secret_…` hoặc `service_role` vào đó.
 
-1. Ghi hai thông tin vào `nghe-nhac/.env.local` (không lên Git), khởi động lại Expo:
+Còn lại: bạn đăng ký tài khoản trong app, rồi thử theo mục "Kho online" ở danh sách kiểm tra cuối file.
 
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://….supabase.co
-   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
-   ```
-
-2. Bạn đăng ký tài khoản trong app, thử theo mục "Kho online" ở danh sách kiểm tra cuối file.
-3. Ở M2: thêm hai thông tin này vào GitHub (Settings → Secrets and variables → Actions).
+---
 
 ## M3 — Ngẫu nhiên, lặp lại, yêu thích, tìm kiếm
 
@@ -515,9 +465,7 @@ File: `src/lyrics/syncSession.ts`, `src/lyrics/syncSession.test.ts`. Một reduc
 
 ### Task 7.1 — Menu bài hát
 
-> **Cập nhật 22/12/2026:** đã có nút **⋯** ở mỗi bài với "Sửa tên bài hát" và "Thêm hoặc sửa lời" (`src/components/SongMenuButton.tsx`). Còn lại: thêm vào album và xóa bài.
-
-Thêm vào album · Xóa (hỏi xác nhận; xóa file nhạc, ảnh bìa và dữ liệu; bài đã lên kho online thì cần dấu "đã xóa" để máy khác xóa theo).
+Đã xong 22/12/2026 (`src/components/SongMenu.tsx`): thêm vào album, sửa tên, đổi ảnh bìa, thêm hoặc sửa lời, xóa (hỏi xác nhận; xóa file nhạc, ảnh bìa và dữ liệu; bảng `deletions` trên kho báo cho máy khác xóa theo).
 
 ### Task 7.2 — Xử lý lỗi
 
@@ -527,21 +475,21 @@ Thêm vào album · Xóa (hỏi xác nhận; xóa file nhạc, ảnh bìa và d�
 
 ### Task 7.3 — Giao diện
 
-Biểu tượng app (đang là biểu tượng mặc định của Expo).
+Biểu tượng app: logo LSR MUSIC trong `nghe-nhac/assets/`.
 
 ### Task 7.4 — Bản dùng hằng ngày
 
-Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm tra dưới đây.
+Cài bản mới nhất từ trang Releases, rồi đi hết danh sách kiểm tra dưới đây.
 
 ---
 
-## Danh sách kiểm tra trên iPhone (bản cài thật)
+## Danh sách kiểm tra trên bản cài thật (iPhone và Android)
 
 **Nhập nhạc**
 
 - [ ] Nhập 10 file MP3 từ app Tệp: có ảnh bìa, không có ảnh bìa, tên tiếng Việt
 - [ ] Nhập lại file đã có → báo bỏ qua bài trùng
-- [ ] Chép 3 file MP3 bằng 3uTools vào `Nhac moi` → mở app thấy bài mới
+- [ ] iPhone: chép 3 file MP3 bằng 3uTools vào `Nhac moi` → mở app thấy bài mới
 
 **Phát nhạc**
 
@@ -554,7 +502,7 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 
 **Màn hình khóa**
 
-- [ ] Khóa màn hình: nhạc vẫn phát, tự sang bài, hiện tên bài và ảnh bìa
+- [ ] Ra màn hình chính hoặc khóa máy: nhạc vẫn phát, tự sang bài, hiện tên bài và ảnh bìa
 - [ ] Nút trên màn hình khóa chạy đúng
 - [ ] Có cuộc gọi đến → nhạc dừng
 
@@ -582,6 +530,7 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 
 - [ ] Bấm **⋯** → Sửa tên bài hát: danh sách, màn hình Đang phát và màn hình khóa đổi theo
 - [ ] Bài chưa có lời, sửa đúng tên → tự tìm được lời
+- [ ] Đổi ảnh bìa; xóa bài đang phát thì nhạc sang bài sau
 
 **Kho online**
 
@@ -594,4 +543,5 @@ Chạy workflow build, cài bằng Sideloadly, rồi đi hết danh sách kiểm
 
 **Dài hạn**
 
-- [ ] Ký lại sau 7 ngày (hoặc cài đè file `.ipa` mới) → nhạc, album, lời vẫn còn
+- [ ] iPhone: ký lại sau 7 ngày (hoặc cài đè file `.ipa` mới) → nhạc, album, lời vẫn còn
+- [ ] Android: cài đè file `.apk` mới → nhạc, album, lời vẫn còn

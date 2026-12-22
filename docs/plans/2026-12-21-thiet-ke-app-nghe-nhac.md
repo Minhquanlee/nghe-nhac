@@ -1,12 +1,12 @@
-# Thiết kế: App nghe nhạc cho iPhone
+# Thiết kế: App nghe nhạc LSR MUSIC cho iPhone và Android
 
 - **Ngày:** 21/12/2026
-- **Trạng thái:** bản nháp, chờ bạn duyệt
+- **Trạng thái:** bản đầu đã làm xong ngày 22/12/2026. Mục 1–16 là thiết kế ban đầu, mục 17 ghi những gì đã đổi
 - **Kế hoạch làm từng bước:** [2026-12-21-ke-hoach-trien-khai.md](2026-12-21-ke-hoach-trien-khai.md)
 
 ## 1. Tóm tắt
 
-App nghe nhạc cá nhân cho iPhone, viết bằng **Expo (React Native + TypeScript)** trên máy Windows. **Không cần máy Mac, không tốn phí.** File nhạc (MP3, và M4A mua ở iTunes Store) được nhập vào và lưu ngay trong iPhone, nghe offline. Ai muốn thì đăng nhập để có thêm kho online (mục 17).
+App nghe nhạc cá nhân cho iPhone và Android, viết bằng **Expo (React Native + TypeScript)** trên máy Windows. **Không cần máy Mac, không tốn phí.** File nhạc (MP3, và M4A mua ở iTunes Store) được nhập vào và lưu ngay trong điện thoại, nghe offline. Ai muốn thì đăng nhập để có thêm kho online (mục 17).
 
 Những điều đã chốt khi brainstorm:
 
@@ -23,8 +23,8 @@ Những điều đã chốt khi brainstorm:
 
 ### Có
 
-1. **Nhập MP3:** chọn nhiều file một lúc từ app Tệp (iCloud Drive, Google Drive, "Trên iPhone"…). Bản cài thật còn cho chép thẳng từ máy tính bằng 3uTools hoặc iTunes.
-2. **Thư viện:** tên bài, ca sĩ, ảnh bìa, thời lượng, đọc từ tag ID3 trong file.
+1. **Nhập nhạc (MP3, M4A):** chọn nhiều file một lúc từ app Tệp (iCloud Drive, Google Drive, trong máy…). Trên iPhone, bản cài thật còn cho chép thẳng từ máy tính bằng 3uTools hoặc iTunes.
+2. **Thư viện:** tên bài, ca sĩ, ảnh bìa, thời lượng, đọc từ thông tin có sẵn trong file.
 3. **Phát nhạc:** phát, tạm dừng, bài trước, bài sau, tua bằng thanh kéo và nút ±10 giây, hết bài tự chuyển.
 4. **Ngẫu nhiên và lặp lại:** tắt lặp, lặp cả danh sách, lặp một bài.
 5. **Phát khi khóa màn hình,** có nút điều khiển trên màn hình khóa (bản cài thật).
@@ -34,23 +34,24 @@ Những điều đã chốt khi brainstorm:
 9. **Yêu thích** và **tìm kiếm không dấu**.
 10. Giao diện tiếng Việt, tông xanh đen – xanh bạc hà (đổi ngày 22/12/2026, xem mục 17).
 11. Tài khoản, nghe online, tải về và đồng bộ nhiều máy bằng Supabase (thêm ngày 21/12/2026, xem mục 17).
-12. Sửa tên bài hát và ca sĩ (thêm ngày 22/12/2026, xem mục 17).
+12. Sửa tên bài hát và ca sĩ, đổi ảnh bìa, xóa bài (thêm ngày 22/12/2026, xem mục 17).
+13. Bản cho Android (thêm ngày 22/12/2026, xem mục 17).
 
 ### Chưa làm (thêm sau nếu cần)
 
-Equalizer, crossfade, sửa tag rồi ghi ngược vào file MP3, đưa lên App Store, bản Android (code vẫn chạy được nhưng chưa thử).
+Equalizer, crossfade, sửa tag rồi ghi ngược vào file MP3, đưa lên App Store hoặc CH Play, đặt lại mật khẩu trong app.
 
 ## 3. Đưa app lên iPhone khi không có Mac
 
-Dùng cả hai cách, mỗi cách một việc:
+Dùng cả hai cách, mỗi cách một việc. Android đơn giản hơn: cài thẳng file `.apk`, xem mục 17.
 
 | | **Expo Go** (lúc đang code) | **Bản cài thật** (dùng hằng ngày) |
 |---|---|---|
 | Cài thế nào | Tải Expo Go trên App Store, quét mã QR hiện trên máy tính | GitHub Actions build file `.ipa` miễn phí, rồi Sideloadly hoặc 3uTools ký bằng Apple ID miễn phí và cài vào máy |
 | Cần bật máy tính | Có, iPhone và máy tính chung Wi-Fi | Không |
 | Sửa code thấy ngay | Có | Không, phải build lại (khoảng 20–30 phút) |
-| Phát khi khóa màn hình | Chưa chắc, thử ở mốc M0 | Có |
-| Nút trên màn hình khóa | Chưa chắc | Có |
+| Phát khi khóa màn hình | Không (đã thử ở mốc M0) | Có |
+| Nút trên màn hình khóa | Không | Có |
 | Chép nhạc qua 3uTools hoặc app Tệp | Không | Có |
 | Thời hạn | Không giới hạn | 7 ngày, sau đó ký lại; nhạc và dữ liệu vẫn còn |
 
@@ -102,28 +103,32 @@ db/ (expo-sqlite)  +  file MP3 và ảnh bìa trong máy
 
 ```
 D:\app nghe nhac\
-├─ docs\plans\                          ← thiết kế, kế hoạch, ghi chú thử nghiệm
-├─ .github\workflows\ios-unsigned.yml   ← build file .ipa miễn phí
+├─ docs\                                ← hướng dẫn cài; trong plans\ là thiết kế, kế hoạch, ghi chú
+├─ supabase\schema.sql                  ← bảng và quyền của kho online
+├─ .github\workflows\build-app.yml      ← dựng file cài .apk và .ipa miễn phí
 └─ nghe-nhac\                           ← code app (npm không cho tên có dấu cách)
    ├─ app.json · package.json · tsconfig.json
+   ├─ .env                              ← địa chỉ kho online và khóa publishable (được phép công khai)
    └─ src\
       ├─ app\           ← màn hình (expo-router)
-      │  ├─ _layout.tsx               ← mở DB, cấu hình âm thanh, PlayerProvider
-      │  ├─ (tabs)\_layout.tsx        ← 3 tab + mini player
+      │  ├─ _layout.tsx               ← mở thư viện, chờ xong mới hiện app
       │  ├─ (tabs)\index.tsx          ← Bài hát
-      │  ├─ (tabs)\albums.tsx         ← Album
+      │  ├─ (tabs)\albums\            ← danh sách album, chi tiết album
       │  ├─ (tabs)\favorites.tsx      ← Yêu thích
-      │  ├─ album\[id].tsx            ← Chi tiết album
-      │  ├─ player.tsx                ← Đang phát (modal)
-      │  └─ lyrics\[songId].tsx       ← Soạn và canh giờ lời
+      │  ├─ player.tsx · lyrics.tsx   ← Đang phát, lời phủ kín màn hình
+      │  ├─ lyrics\[songId].tsx       ← tìm, dán và canh giờ lời
+      │  ├─ song\ · album\            ← sửa tên, thêm vào album, sắp xếp
+      │  └─ account.tsx               ← tài khoản, đồng bộ, tải về
       ├─ components\    ← MiniPlayer, SongRow, SeekBar, LyricsView, SleepTimerSheet…
+      ├─ cloud\         ← tài khoản, đồng bộ, tải về (Supabase)
+      ├─ color\         ← màu nền theo ảnh bìa
       ├─ db\            ← schema, migrate, songsRepo, albumsRepo, lyricsRepo
-      ├─ library\       ← importer, id3, scanner, paths
-      ├─ player\        ← queue, engine, PlayerProvider
-      ├─ lyrics\        ← lrc, syncSession
-      ├─ sleep\         ← sleepTimer
+      ├─ library\       ← nhập nhạc, đọc thông tin file, thư mục "Nhac moi", xóa bài
+      ├─ player\        ← engine (bọc expo-audio), hàng chờ, silenceGuard (bài bị im tiếng)
+      ├─ lyrics\        ← LRC, LRCLIB, phiên canh giờ
+      ├─ sleep\         ← hẹn giờ đi ngủ
       ├─ stores\        ← các store zustand
-      └─ utils\         ← vi (bỏ dấu), time (định dạng giờ)
+      └─ utils\         ← bỏ dấu, định dạng giờ…
 ```
 
 ## 6. Lưu trữ
@@ -184,7 +189,7 @@ CREATE TABLE lyrics (
 );
 ```
 
-Bật `PRAGMA foreign_keys = ON`. Đánh số phiên bản schema bằng `PRAGMA user_version` để sau này nâng cấp DB mà không mất dữ liệu.
+Bật `PRAGMA foreign_keys = ON`. Đánh số phiên bản schema bằng `PRAGMA user_version` để sau này nâng cấp DB mà không mất dữ liệu. Trên đây là phiên bản 1; các thay đổi sau đó nằm ở `src/db/schema.ts`.
 
 ## 7. Nhập nhạc
 
@@ -243,7 +248,7 @@ Mốc M0 sẽ thử nhanh để chọn cách 1 hay cách 2.
 
 ## 9. Lời bài hát
 
-> **Cập nhật 21/12/2026:** bạn chọn để app **tự tìm lời trên mạng** (LRCLIB) thay vì dán lời và canh giờ. Xem mục 17. Phần "Soạn và canh giờ" dưới đây để dành, chưa làm.
+> **Cập nhật 22/12/2026:** app **tự tìm lời trên mạng** (LRCLIB, xem mục 17). Bài nào không có thì dán lời và canh giờ như phần dưới; bước "Xem lại" được thay bằng xem lời ngay trên màn hình lời.
 
 ### Lưu theo chuẩn LRC
 
@@ -383,23 +388,39 @@ Chi tiết từng task ở [kế hoạch triển khai](2026-12-21-ke-hoach-trien
 
 ### Sửa tên bài hát (22/12/2026)
 
-- Mỗi bài có nút **⋯** (ở danh sách và ở màn hình Đang phát): "Sửa tên bài hát" và "Thêm hoặc sửa lời".
+- Mỗi bài có nút **⋯** (ở danh sách và ở màn hình Đang phát): thêm vào album, sửa tên, đổi ảnh bìa, thêm hoặc sửa lời, xóa bài.
 - Màn hình sửa có hai ô: tên bài và ca sĩ, kèm tên file gốc để dễ nhận ra. File nhạc không bị sửa.
 - Lưu xong thì danh sách, màn hình khóa và các máy cùng tài khoản đổi theo. Bài trước đó không tìm được lời thì app tìm lại theo tên mới.
 
+### Album, ảnh bìa, xóa bài (22/12/2026)
+
+- **Album:** nút "Tạo album" ở tab Album. Trong album có nút "Thêm bài hát" và menu **⋯**: sắp xếp, đổi tên, đổi ảnh, tải các bài về máy, xóa album. Khi thêm nhạc, app chỉ tự tạo album khi có từ 2 bài cùng ghi một tên album, và bỏ qua tên là địa chỉ trang web.
+- **Đổi ảnh bìa:** chọn từ thư viện ảnh rồi cắt vuông. Nền màn hình Đang phát đổi màu theo ảnh mới.
+- **Xóa bài:** hỏi lại trước khi xóa. Bài đang phát mà bị xóa thì nhạc sang bài sau. Khi đang đăng nhập, bài cũng mất khỏi kho online và các máy khác.
+- **Sửa lời:** sửa chữ mà giữ nguyên số dòng thì mốc thời gian còn nguyên; đổi số dòng thì app hỏi trước, vì lời sẽ không chạy theo nhạc nữa.
+
 ### Kho online: tài khoản, nghe online, tải về (Supabase, 22/12/2026)
 
-Làm trước bản cài thật (M2) theo ý bạn. Không đăng nhập thì app vẫn chạy như cũ với nhạc trong máy.
+Làm trước bản cài thật (M2) theo ý bạn. Kho đã tạo xong, địa chỉ nằm ở `nghe-nhac/.env`. Không đăng nhập thì app vẫn chạy như cũ với nhạc trong máy.
 
 - **Tài khoản:** đăng ký, đăng nhập bằng email và mật khẩu, nút ở góc trên tab Bài hát. Phiên đăng nhập lưu trong máy, mất mạng vẫn nhớ.
 - **Gửi lên:** app tự gửi file nhạc, ảnh bìa, tên, tim và lời. Mặc định chỉ gửi khi có Wi-Fi, tắt được ở màn hình tài khoản. Bài chỉ hiện trên kho khi file đã lên xong.
 - **Máy khác:** đăng nhập là thấy cả danh sách. Bấm bài thì nghe online qua đường dẫn riêng có thời hạn; nút tải về để nghe khi không có mạng. Mất mạng thì bài chưa tải hiện mờ.
 - **Cùng một file thêm trên hai máy** (trùng tên file gốc và dung lượng) thì gộp thành một bài.
-- **Hai máy cùng sửa một bài:** lần sửa sau cùng thắng. Mỗi lần sửa luôn được tính là mới hơn bản mà nó sửa, nên đồng hồ hai máy lệch nhau cũng không mất. Lời bạn tự nhập luôn thắng lời tự tìm.
+- **Hai máy cùng sửa một bài hoặc một album:** lần sửa sau cùng thắng. Mỗi lần sửa luôn được tính là mới hơn bản mà nó sửa, nên đồng hồ hai máy lệch nhau cũng không mất. Lời bạn tự nhập luôn thắng lời tự tìm.
 - **Đăng xuất:** bài đã có file trong máy ở lại, bài chỉ có trên kho rời danh sách; đăng nhập lại là có lại.
-- **Bảo mật:** `supabase/schema.sql` bật RLS cho bảng và file, mỗi tài khoản chỉ chạm được dữ liệu của mình. App chỉ chứa khóa publishable; workflow dựng app từ chối mọi loại khóa khác.
+- **Bảo mật:** `supabase/schema.sql` bật RLS cho bảng và file, mỗi tài khoản chỉ chạm được dữ liệu của mình (đã thử trên kho thật). App chỉ chứa khóa publishable, loại khóa được phép công khai; workflow dựng app dừng lại nếu thấy khóa bí mật.
 - **Giới hạn gói miễn phí:** 1 GB (khoảng 200 bài), tải xuống 5 GB mỗi tháng, 50 MB mỗi file, tự tạm dừng sau 1 tuần không dùng. Cách tạo kho: [huong-dan-supabase.md](huong-dan-supabase.md).
-- **Chưa có:** xóa bài (cần dấu "đã xóa" trên kho để máy khác xóa theo), đặt lại mật khẩu trong app, nhớ hàng chờ tải về sau khi tắt app.
+- **Chưa có:** đặt lại mật khẩu trong app, nhớ hàng chờ tải về sau khi tắt app.
+
+### Bản cài cho Android và iPhone (22/12/2026)
+
+- **Dựng app:** đẩy một tag như `v1.0.1` lên GitHub thì workflow `build-app.yml` kiểm tra code, dựng `LSR-MUSIC.apk` và `LSR-MUSIC.ipa`, rồi đưa lên trang Releases. Tag có dấu gạch ngang (`v1.0.1-thu1`) là bản thử, tự bị xóa khi có bản chính thức.
+- **Android:** cài thẳng file `.apk`, Android 7 trở lên, không phải ký lại. App ký bằng khóa có sẵn của bộ khung Expo để bản sau luôn cài đè được bản trước. Khóa này công khai, nên chỉ tải app từ trang Releases của repo này.
+- **iPhone:** file `.ipa` chưa ký; Sideloadly ký bằng Apple ID của bạn.
+- **Mã định danh:** `io.github.minhquanlee.lsrmusic` cho cả hai máy. Đừng đổi: đổi là thành một app khác, không còn nhạc cũ.
+- **Thêm nhạc trên Android:** app tự chép từng file đã chọn thay vì để trình chọn file chép hết một lượt, vì cách đó làm app đứng khi chọn nhiều bài. Thư mục "Nhac moi" chỉ có trên iPhone, vì Android giấu thư mục riêng của app.
+- Hướng dẫn cài: [huong-dan-cai-dat.md](../huong-dan-cai-dat.md).
 
 ## Tham khảo
 

@@ -1,6 +1,6 @@
 # Hướng dẫn tạo kho nhạc online (Supabase)
 
-Làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
+**Kho của LSR MUSIC đã tạo xong ngày 22/12/2026.** Bạn chỉ còn một việc: [tắt đăng ký mới](#sau-khi-bạn-đã-đăng-ký-tài-khoản-trong-app) sau khi đã có tài khoản trong app. Bước 1 đến 4 dành cho lúc cần tạo một kho khác: làm một lần, khoảng 5–10 phút, trên máy tính. Gói miễn phí, không cần thẻ ngân hàng.
 
 Có hai loại tài khoản khác nhau:
 
@@ -39,9 +39,9 @@ Các đường dẫn có dấu `_` sẽ hỏi bạn chọn dự án, bạn chọ
    - **Project URL**, dạng `https://abcdxyz.supabase.co`
    - **Publishable key**, dạng `sb_publishable_...`
 
-Gửi hai thông tin này cho Claude. Khóa publishable được phép nằm trong app: nó chỉ mở được những gì tài khoản đang đăng nhập có quyền xem.
+Ghi hai thông tin này vào file `nghe-nhac/.env`, rồi dựng lại app. Khóa publishable được phép công khai: nó chỉ mở được những gì tài khoản đang đăng nhập có quyền xem.
 
-**Không bao giờ gửi:** khóa bắt đầu bằng `sb_secret_`, khóa `service_role`, và mật khẩu database.
+**Không bao giờ ghi vào đó hoặc gửi cho ai:** khóa bắt đầu bằng `sb_secret_`, khóa `service_role`, và mật khẩu database.
 
 ## Sau khi bạn đã đăng ký tài khoản trong app
 
