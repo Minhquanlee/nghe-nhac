@@ -1,4 +1,4 @@
-import { findActiveLine, hasTimestamps, parseLrc, serializeLrc, splitLyricLines } from './lrc';
+import { findActiveLine, parseLrc, replaceWords, serializeLrc, splitLyricLines } from './lrc';
 
 describe('serializeLrc', () => {
   it('writes one [mm:ss.xx] line per lyric line', () => {
@@ -23,11 +23,22 @@ describe('serializeLrc', () => {
   });
 });
 
-describe('hasTimestamps', () => {
-  it('detects LRC time tags', () => {
-    expect(hasTimestamps('[00:12.30]Câu hát')).toBe(true);
-    expect(hasTimestamps('Lời thường\nkhông có giờ')).toBe(false);
-    expect(hasTimestamps('[ti:Bài hát]')).toBe(false);
+describe('replaceWords', () => {
+  const lines = [
+    { time: 1, text: 'Câu môt' },
+    { time: 5, text: '' },
+    { time: 9, text: 'Câu hai' },
+  ];
+
+  it('keeps the times when only words change, whatever happens to the empty lines', () => {
+    const corrected = [{ time: 1, text: 'Câu một' }, lines[1], lines[2]];
+    expect(replaceWords(lines, 'Câu một\n\nCâu hai')).toEqual(corrected);
+    expect(replaceWords(lines, 'Câu một\nCâu hai\n\n')).toEqual(corrected);
+  });
+
+  it('gives up when a line was added or removed', () => {
+    expect(replaceWords(lines, 'Câu một')).toBeNull();
+    expect(replaceWords(lines, 'Câu một\nCâu mới\nCâu hai')).toBeNull();
   });
 });
 
@@ -38,6 +49,10 @@ describe('splitLyricLines', () => {
 });
 
 describe('parseLrc', () => {
+  it('finds no timed lines in plain text', () => {
+    expect(parseLrc('Lời thường\nhát lúc [00:12.30] này\n[ti:Bài hát]').lines).toEqual([]);
+  });
+
   it('reads a timed line', () => {
     expect(parseLrc('[01:02.50]Câu hát').lines).toEqual([{ time: 62.5, text: 'Câu hát' }]);
   });

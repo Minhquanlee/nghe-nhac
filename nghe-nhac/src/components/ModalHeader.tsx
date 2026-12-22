@@ -6,15 +6,23 @@ import { colors, radius } from '@/theme';
 import { IconButton } from './IconButton';
 import { PressableScale } from './PressableScale';
 
+interface HeaderAction {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}
+
 export interface ModalHeaderProps {
   title: string;
   subtitle?: string;
   /** Closes with "Xong": what was changed on the screen is already saved. */
   isDone?: boolean;
+  /** A button that stays in reach, however long the content is and with the keyboard open. */
+  action?: HeaderAction;
 }
 
 /** Title and close button of a screen that slides over the others. */
-export function ModalHeader({ title, subtitle, isDone = false }: ModalHeaderProps) {
+export function ModalHeader({ title, subtitle, isDone = false, action }: ModalHeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.text}>
@@ -27,19 +35,28 @@ export function ModalHeader({ title, subtitle, isDone = false }: ModalHeaderProp
           </Text>
         ) : null}
       </View>
+      {action ? <HeaderButton {...action} /> : null}
       {isDone ? (
-        <PressableScale
-          accessibilityRole="button"
-          onPress={() => router.back()}
-          hitSlop={8}
-          style={styles.done}
-        >
-          <Text style={styles.doneLabel}>Xong</Text>
-        </PressableScale>
+        <HeaderButton label="Xong" onPress={() => router.back()} />
       ) : (
         <IconButton name="close" label="Đóng" onPress={() => router.back()} />
       )}
     </View>
+  );
+}
+
+function HeaderButton({ label, onPress, disabled = false }: HeaderAction) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={8}
+      style={[styles.button, disabled && styles.buttonDisabled]}
+    >
+      <Text style={styles.buttonLabel}>{label}</Text>
+    </PressableScale>
   );
 }
 
@@ -64,13 +81,16 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
   },
-  done: {
+  button: {
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 9,
   },
-  doneLabel: {
+  buttonDisabled: {
+    opacity: 0.45,
+  },
+  buttonLabel: {
     color: colors.onPrimary,
     fontSize: 15,
     fontWeight: '700',

@@ -79,17 +79,25 @@ export function serializeLrc(lines: readonly LyricLine[]): string {
     .join('\n');
 }
 
-/** Whether pasted text already carries LRC time tags such as [01:23.45]. */
-export function hasTimestamps(text: string): boolean {
-  return /\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/.test(text);
-}
-
 /** Pasted lyrics as a list of non-empty, trimmed lines. */
 export function splitLyricLines(text: string): string[] {
   return text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+/**
+ * Timed lines with other words: the first line of the text takes the place of the first one, and
+ * so on. Null when there are more or fewer lines than before, for then the times no longer fit.
+ */
+export function replaceWords(lines: readonly LyricLine[], text: string): LyricLine[] | null {
+  const words = splitLyricLines(text);
+  if (words.length !== lines.filter((line) => line.text).length) {
+    return null;
+  }
+  let next = 0;
+  return lines.map((line) => (line.text ? { time: line.time, text: words[next++] } : line));
 }
 
 /** Index of the line being sung at `time` seconds, or -1 before the first line. */

@@ -21,7 +21,13 @@ import { PressableScale } from '@/components/PressableScale';
 import { SearchField } from '@/components/SearchField';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import type { Song } from '@/db/songsRepo';
-import { hasTimestamps, parseLrc, serializeLrc, splitLyricLines } from '@/lyrics/lrc';
+import {
+  parseLrc,
+  replaceWords,
+  serializeLrc,
+  splitLyricLines,
+  type LyricLine,
+} from '@/lyrics/lrc';
 import { buildSearchQueries, type LyricsCandidate } from '@/lyrics/match';
 import {
   createSyncSession,
@@ -40,6 +46,7 @@ import {
   saveLyricsFor,
   searchLyricsOnline,
   useLyricsStore,
+  type LyricsState,
 } from '@/stores/lyricsStore';
 import { selectCurrentSongId, usePlayerStore } from '@/stores/playerStore';
 import { colors, radius } from '@/theme';
@@ -89,8 +96,21 @@ export default function LyricsEditorScreen() {
     );
   }
 
+  const lines = splitLyricLines(text);
   return (
-    <ModalScreen title="Lời bài hát" subtitle={song.title}>
+    <ModalScreen
+      title="Lời bài hát"
+      subtitle={song.title}
+      action={
+        tab === 'paste'
+          ? {
+              label: 'Lưu',
+              onPress: () => savePasted(song, text, existing),
+              disabled: lines.length === 0,
+            }
+          : undefined
+      }
+    >
       <View style={styles.tabs}>
         <SegmentedControl options={TABS} value={tab} onChange={openTab} />
       </View>
@@ -98,15 +118,14 @@ export default function LyricsEditorScreen() {
       <View style={styles.body}>
         {tab === 'search' ? <SearchTab song={song} /> : null}
         {tab === 'paste' ? (
-          <PasteTab song={song} draft={text} onChange={setDraft} onSync={() => openTab('sync')} />
+          <PasteTab
+            draft={text}
+            onChange={setDraft}
+            isTimed={timedLines(text, existing) !== null}
+          />
         ) : null}
         {tab === 'sync' ? (
-          <SyncTab
-            key={text}
-            song={song}
-            lines={splitLyricLines(text)}
-            onPaste={() => openTab('paste')}
-          />
+          <SyncTab key={text} song={song} lines={lines} onPaste={() => openTab('paste')} />
         ) : null}
       </View>
     </ModalScreen>
@@ -289,39 +308,54 @@ function ResultRow({
 
 // ---- Paste ----
 
-function PasteTab({
-  song,
-  draft,
-  onChange,
-  onSync,
-}: {
-  song: Song;
-  draft: string;
-  onChange: (text: string) => void;
-  onSync: () => void;
-}) {
-  const timed = hasTimestamps(draft);
-  const lineCount = splitLyricLines(draft).length;
+/** The text with its times: its own tags, or the times of the lyrics it corrects. */
+function timedLines(text: string, existing: LyricsState | undefined): LyricLine[] | null {
+  const { lines } = parseLrc(text);
+  if (lines.length > 0) {
+    return lines;
+  }
+  return existing?.status === 'synced' ? replaceWords(existing.lines, text) : null;
+}
 
-  async function save() {
+/** Saves the text and closes the screen. Asks first if the lyrics would stop following the music. */
+function savePasted(song: Song, text: string, existing: LyricsState | undefined): void {
+  const timed = timedLines(text, existing);
+  const save = async () => {
     try {
-      if (timed) {
-        const { lines } = parseLrc(draft);
-        await saveLyricsFor(song, {
-          lrc: serializeLrc(lines),
-          plainText: lines.map((line) => line.text).join('\n'),
-          source: 'manual',
-        });
-      } else {
-        await saveLyricsFor(song, { lrc: null, plainText: draft.trim(), source: 'manual' });
-      }
+      await saveLyricsFor(song, {
+        lrc: timed && serializeLrc(timed),
+        plainText: timed ? timed.map((line) => line.text).join('\n') : text.trim(),
+        source: 'manual',
+      });
       successFeedback();
       router.back();
     } catch (error) {
       showError('Không lưu được lời', error);
     }
+  };
+  if (timed || existing?.status !== 'synced') {
+    void save();
+    return;
   }
+  Alert.alert(
+    'Lời sẽ không chạy theo nhạc nữa',
+    'Số câu đã khác lời cũ nên mốc thời gian không còn khớp. Bạn có thể canh giờ lại ở mục Canh giờ.',
+    [
+      { text: 'Hủy', style: 'cancel' },
+      { text: 'Vẫn lưu', onPress: () => void save() },
+    ],
+  );
+}
 
+function PasteTab({
+  draft,
+  onChange,
+  isTimed,
+}: {
+  draft: string;
+  onChange: (text: string) => void;
+  isTimed: boolean;
+}) {
   return (
     <ScrollView
       style={styles.fill}
@@ -329,6 +363,11 @@ function PasteTab({
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
+      <Text style={styles.notice}>
+        {isTimed
+          ? 'Lời này có mốc thời gian: lưu xong sẽ chạy theo nhạc.'
+          : 'Bấm Lưu để xem lời, hoặc sang mục Canh giờ để lời chạy theo nhạc.'}
+      </Text>
       <TextInput
         value={draft}
         onChangeText={onChange}
@@ -340,28 +379,6 @@ function PasteTab({
         autoCorrect={false}
         style={styles.pasteInput}
       />
-      <Text style={styles.notice}>
-        {timed
-          ? 'Lời có mốc thời gian: sẽ chạy theo nhạc ngay khi lưu.'
-          : 'Lời thường: lưu để xem, hoặc bấm Canh giờ để lời chạy theo nhạc.'}
-      </Text>
-      <View style={styles.row}>
-        <ActionButton
-          label="Lưu lời"
-          icon="checkmark"
-          onPress={() => void save()}
-          disabled={lineCount === 0}
-        />
-        {timed ? null : (
-          <ActionButton
-            label="Canh giờ"
-            icon="timer-outline"
-            variant="secondary"
-            onPress={onSync}
-            disabled={lineCount === 0}
-          />
-        )}
-      </View>
     </ScrollView>
   );
 }
