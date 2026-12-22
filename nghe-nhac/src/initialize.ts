@@ -8,6 +8,7 @@ import { startInboxWatch } from '@/library/importMusic';
 import { loadLibrary } from '@/library/loadLibrary';
 import { ensureLibraryDirs } from '@/library/paths';
 import { initPlayer } from '@/player/engine';
+import { prepareNoCover } from '@/player/noCover';
 import { startSilenceGuard } from '@/player/silenceGuard';
 import { startSleepTimerRunner } from '@/sleep/sleepRunner';
 import { useLibraryStore } from '@/stores/libraryStore';
@@ -37,6 +38,7 @@ async function start(): Promise<void> {
   await restoreWifiOnly();
   await startAccount();
   await initPlayer();
+  void prepareNoCover();
   startNetworkWatch();
   startSilenceGuard();
   startLyricsPrefetch();

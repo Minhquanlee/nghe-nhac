@@ -38,6 +38,7 @@ jest.mock('expo-network', () => ({}));
 jest.mock('@/db/database', () => ({ getDatabase: jest.fn() }));
 jest.mock('@/library/importer', () => ({}));
 jest.mock('@/library/paths', () => ({ libraryUri: (path: string) => `file:///${path}` }));
+jest.mock('./noCover', () => ({ noCoverUri: () => 'file:///no-cover.png' }));
 jest.mock('@/cloud/currentCloud', () => ({
   streamUrls: { get: (paths: string[]) => mockGetLinks(paths) },
 }));
@@ -418,6 +419,25 @@ describe('the lock screen', () => {
     expect(shown).toHaveBeenCalledTimes(1);
     expect(shown).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: 'Tên mới', artist: 'Ca sĩ' }),
+    );
+  });
+
+  it('always has a picture: the cover of the song, or the one of the app', async () => {
+    const withCover = { ...a, coverPath: 'covers/a.jpg' };
+    useLibraryStore.setState({ songs: [withCover, c] });
+    await playSongs([c], 'c'); // from here on the lock screen only gets new details
+    const shown = mockPlayer.updateLockScreenMetadata;
+
+    await playSongs([withCover, c], 'a');
+    expect(shown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Bài a', artworkUrl: 'file:///covers/a.jpg' }),
+    );
+
+    mockPlayer.load();
+    await playNext();
+    mockPlayer.deliver();
+    expect(shown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Bài c', artworkUrl: 'file:///no-cover.png' }),
     );
   });
 });

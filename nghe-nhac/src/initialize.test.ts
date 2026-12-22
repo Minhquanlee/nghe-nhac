@@ -13,6 +13,7 @@ jest.mock('@/library/importMusic', () => ({ startInboxWatch: jest.fn() }));
 jest.mock('@/library/loadLibrary', () => ({ loadLibrary: jest.fn(async () => undefined) }));
 jest.mock('@/library/paths', () => ({ ensureLibraryDirs: jest.fn() }));
 jest.mock('@/player/engine', () => ({ initPlayer: jest.fn(async () => undefined) }));
+jest.mock('@/player/noCover', () => ({ prepareNoCover: jest.fn() }));
 jest.mock('@/player/silenceGuard', () => ({ startSilenceGuard: jest.fn() }));
 jest.mock('@/sleep/sleepRunner', () => ({ startSleepTimerRunner: jest.fn() }));
 jest.mock('@/stores/libraryStore', () => ({

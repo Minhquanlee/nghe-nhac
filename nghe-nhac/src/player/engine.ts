@@ -16,6 +16,7 @@ import { findSong, useLibraryStore } from '@/stores/libraryStore';
 import { EMPTY_QUEUE, selectCurrentSongId, usePlayerStore } from '@/stores/playerStore';
 import { UNKNOWN_ARTIST } from '@/utils/names';
 
+import { noCoverUri } from './noCover';
 import {
   continueWith,
   createQueue,
@@ -612,7 +613,7 @@ function showOnLockScreen(song: Song | undefined): void {
     title: song.title,
     artist: song.artist ?? UNKNOWN_ARTIST,
     albumTitle: song.albumTag ?? undefined,
-    artworkUrl: song.coverPath ? libraryUri(song.coverPath) : undefined,
+    artworkUrl: song.coverPath ? libraryUri(song.coverPath) : noCoverUri(),
   };
   if (lockScreenActive) {
     player.updateLockScreenMetadata(metadata);
