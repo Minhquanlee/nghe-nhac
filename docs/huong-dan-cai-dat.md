@@ -37,8 +37,8 @@ Cần một máy tính Windows, cáp nối iPhone và một Apple ID. Lần đ�
 1. Trên máy tính, mở https://github.com/Minhquanlee/nghe-nhac/releases/latest và tải **LSR-MUSIC.ipa**.
 2. Cắm iPhone vào máy tính, mở khóa iPhone, bấm **Tin cậy** nếu máy hỏi.
 3. Mở Sideloadly, kéo file **LSR-MUSIC.ipa** vào, nhập Apple ID của bạn, bấm **Start**. Mật khẩu và mã xác minh bạn tự gõ vào Sideloadly, đừng gửi cho ai. Nếu ngại, hãy tạo một Apple ID phụ chỉ để cài app.
-4. Trên iPhone, mở **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, bấm vào Apple ID của bạn, bấm **Tin cậy**.
-5. Mở **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên. iPhone sẽ khởi động lại.
+4. Trên iPhone, mở **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị** (Settings → General → VPN & Device Management), bấm vào Apple ID của bạn, bấm **Tin cậy** (Trust).
+5. Mở **Cài đặt → Quyền riêng tư & Bảo mật**, kéo xuống cuối, bật **Chế độ nhà phát triển** (Settings → Privacy & Security → Developer Mode). iPhone khởi động lại; mở khóa rồi bấm **Bật** (Turn On).
 6. Mở **LSR MUSIC**.
 
 ### Nghe nhạc khi rời app
@@ -50,7 +50,8 @@ Vuốt ra màn hình chính, mở app khác hoặc khóa máy thì nhạc vẫn 
 Với Apple ID miễn phí, Apple chỉ cho app tự cài chạy 7 ngày. Hết hạn thì app không mở được, nhưng nhạc vẫn còn.
 
 - Cắm iPhone, làm lại bước 3 với **đúng Apple ID cũ**. App được cài đè, nhạc và album giữ nguyên.
-- Đỡ phải nhớ: lúc cài, bật mục **automatic refresh** trong Sideloadly. Sideloadly sẽ tự gia hạn khi máy tính đang bật và thấy iPhone qua cáp hoặc Wi-Fi.
+- Đỡ phải nhớ: để nguyên mục tự gia hạn (automatic refresh) của Sideloadly, mục này bật sẵn. Khi app sắp hết hạn, máy tính đang bật và thấy iPhone thì Sideloadly tự gia hạn. Cắm iPhone vào máy tính để sạc cũng được tính.
+- Muốn khỏi cắm cáp: cắm iPhone, mở iTunes, bấm hình chiếc điện thoại nhỏ cạnh chữ **Music**, ở trang **Summary** kéo xuống **Options**, tích **Sync with this iPhone over Wi-Fi**, bấm **Apply**. Từ đó máy tính thấy iPhone khi hai máy chung Wi-Fi và iPhone đang sáng màn hình. Wi-Fi ở công ty, cửa hàng có thể không cho các máy thấy nhau.
 - **Đừng xóa app khi hết hạn**, vì xóa app là xóa luôn nhạc trong máy. Nhạc đã gửi lên kho online thì đăng nhập lại vẫn còn.
 
 ## Thêm nhạc

@@ -31,8 +31,8 @@
 | M7 Hoàn thiện | Xong 22/12/2026: đổi ảnh bìa, xóa bài, bỏ qua bài hỏng, màn hình báo lỗi có nút Thử lại, logo LSR MUSIC. 382 test xanh |
 | Bản cho Android | Đã thử bản cài trên máy Android ảo (Android 15) ngày 22/12/2026: ra màn hình chính, khóa máy, máy ngủ sâu, dừng 13 phút lúc khóa máy rồi bấm phát bằng tai nghe, vuốt khỏi danh sách gần đây, bài online lẫn bài đã tải, hẹn giờ ngủ, đăng ký và đồng bộ với kho giả lập, giao diện sáng, thanh 3 nút, cỡ chữ lớn |
 | Bản web | Xong 22/12/2026: https://lsr-music.expo.app (thiết kế mục 17). Đã thử với kho giả lập: đăng ký, đăng nhập, kéo thả nhạc, nghe, lời, album, sửa, xóa, đăng xuất. **Chờ bạn đăng nhập bằng tài khoản thật** |
-| Hồ sơ và quên mật khẩu | Xong phần trong app 22/12/2026 (thiết kế mục 17): nút tài khoản hiện ảnh và tên, sửa hồ sơ, đặt lại mật khẩu bằng mã gửi về email. Đã thử trên Android ảo và web với kho giả lập. Hộp thư gửi mã trong Supabase đã cài, thư thật đã tới ([cách làm](huong-dan-supabase.md)) |
-| M2 Bản cài thật | Workflow `.github/workflows/build-app.yml` đã dựng được cả `.apk` và `.ipa` (bản thử `v1.0.0-thu1`). Đang thử trên iPhone giả lập: ra màn hình chính, khóa máy, Dynamic Island. Sau đó ra bản 1.0.0 và **bạn cài lên máy thật** |
+| Hồ sơ và quên mật khẩu | Xong phần trong app 22/12/2026 (thiết kế mục 17): nút tài khoản hiện ảnh và tên, sửa hồ sơ, đặt lại mật khẩu bằng mã gửi về email. Đã thử trên Android ảo, iPhone giả lập và web với kho giả lập. Hộp thư gửi mã trong Supabase đã cài, thư thật đã tới ([cách làm](huong-dan-supabase.md)) |
+| M2 Bản cài thật | Bản 1.0.0 phát hành 23/12/2026 cho Android và iPhone, dựng bằng `.github/workflows/build-app.yml`. Đã cài lên máy Android thật và iPhone 16 Plus (iOS 27.3) bằng Sideloadly. Bản 1.0.1 cùng ngày: đổi ảnh đại diện và ảnh bìa không còn xoay mãi trên iPhone. **Chờ bạn thử trên iPhone:** khóa máy, Dynamic Island |
 
 ## Ghi chú kỹ thuật (cập nhật 21/12/2026)
 
