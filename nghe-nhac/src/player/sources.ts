@@ -5,6 +5,7 @@ import type { Song } from '@/db/songsRepo';
 import { libraryUri } from '@/library/paths';
 import { useAccountStore } from '@/stores/accountStore';
 import { useNetworkStore } from '@/stores/networkStore';
+import { inTime } from '@/utils/inTime';
 
 /** A song on this phone waits no longer than this for the links of the other songs. */
 const PATIENCE_MS = 1500;
@@ -49,9 +50,9 @@ export async function findSources(songs: readonly Song[], first?: Song): Promise
   }
   try {
     const request = streamUrls.get(online.map((song) => song.filePath));
-    const links = await (first?.isDownloaded ? orNoLinks(request, PATIENCE_MS) : request);
+    const links = await (first?.isDownloaded ? inTime(request, PATIENCE_MS) : request);
     for (const song of online) {
-      const link = links.get(song.filePath);
+      const link = links?.get(song.filePath);
       if (link) {
         uris.set(song.id, link);
       }
@@ -59,20 +60,5 @@ export async function findSources(songs: readonly Song[], first?: Song): Promise
     return { uris, problem: null };
   } catch (error) {
     return { uris, problem: cloudError(error).message };
-  }
-}
-
-type Links = Map<string, string>;
-
-/** Goes on without links when they take too long. */
-async function orNoLinks(request: Promise<Links>, patienceMs: number): Promise<Links> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const giveUp = new Promise<Links>((resolve) => {
-    timer = setTimeout(() => resolve(new Map()), patienceMs);
-  });
-  try {
-    return await Promise.race([request, giveUp]);
-  } finally {
-    clearTimeout(timer);
   }
 }

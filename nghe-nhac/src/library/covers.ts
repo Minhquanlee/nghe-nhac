@@ -8,12 +8,19 @@ import { extractCoverColor } from '@/color/coverColor';
 import type { ChosenCover } from '@/db/songsRepo';
 import { findAlbum, useAlbumStore } from '@/stores/albumStore';
 import { findSong, useLibraryStore } from '@/stores/libraryStore';
+import { inTime } from '@/utils/inTime';
 
 import { deleteLibraryFile, deleteQuietly } from './files';
 import { libraryUri } from './paths';
 
 /** Fills the width of a phone, and is still quick to send. */
 const COVER_SIZE = 1000;
+
+/**
+ * Work on pictures takes an instant. But it has the lowest priority on the iPhone, which may put it
+ * off for minutes, for example to save the battery. The user does not wait for that.
+ */
+const PATIENCE_MS = 3000;
 
 /** Lets the user choose another picture for a song. False when the user cancels. */
 export function chooseSongCover(songId: string): Promise<boolean> {
@@ -38,7 +45,8 @@ async function chooseCover(
     return false;
   }
   try {
-    await save({ coverPath, color: await extractCoverColor(libraryUri(coverPath)) });
+    const color = await inTime(extractCoverColor(libraryUri(coverPath)), PATIENCE_MS);
+    await save({ coverPath, color: color ?? null });
   } catch (error) {
     deleteLibraryFile(coverPath);
     throw error;
@@ -62,7 +70,15 @@ export async function pickSquarePicture(path: string, largestSide: number): Prom
     return false;
   }
   try {
-    await saveSquare(photo.uri, path, largestSide);
+    const making = makeSquare(photo.uri, largestSide);
+    const square = await inTime(making, PATIENCE_MS);
+    if (square) {
+      await new File(square).move(new File(libraryUri(path)));
+    } else {
+      // As the phone has cut it. That may not be a square, but only its middle is shown.
+      await new File(photo.uri).copy(new File(libraryUri(path)));
+      making.then((tooLate) => deleteQuietly(new File(tooLate))).catch(() => undefined);
+    }
   } catch (error) {
     deleteLibraryFile(path);
     throw error;
@@ -72,8 +88,8 @@ export async function pickSquarePicture(path: string, largestSide: number): Prom
   return true;
 }
 
-/** Saves the middle of a picture as a square. */
-async function saveSquare(uri: string, path: string, largestSide: number): Promise<void> {
+/** Makes a file with the middle of a picture as a square. */
+async function makeSquare(uri: string, largestSide: number): Promise<string> {
   const picture = await ImageManipulator.manipulate(uri).renderAsync();
   const side = Math.min(picture.width, picture.height);
   const square = ImageManipulator.manipulate(picture).crop({
@@ -86,6 +102,5 @@ async function saveSquare(uri: string, path: string, largestSide: number): Promi
     square.resize({ width: largestSide, height: largestSide });
   }
   const image = await square.renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
-  await new File(saved.uri).move(new File(libraryUri(path)));
+  return (await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 })).uri;
 }
