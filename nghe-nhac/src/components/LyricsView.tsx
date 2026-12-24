@@ -15,9 +15,9 @@ import {
 } from 'react-native';
 
 import type { Song } from '@/db/songsRepo';
-import { findActiveLine, type LyricLine } from '@/lyrics/lrc';
+import { followLines } from '@/lyrics/followLines';
+import type { LyricLine } from '@/lyrics/lrc';
 import { seekTo } from '@/player/engine';
-import { estimatePosition } from '@/player/position';
 import { loadLyrics, useLyricsStore } from '@/stores/lyricsStore';
 import { onColor, radius } from '@/theme';
 import { tapFeedback } from '@/utils/haptics';
@@ -138,21 +138,15 @@ function SyncedLyrics({ lines }: { lines: LyricLine[] }) {
     });
   }, []);
 
-  // Track the music every frame and re-render only when the sung line changes.
-  useEffect(() => {
-    let frame = 0;
-    const tick = () => {
-      const index = findActiveLine(lines, estimatePosition());
-      if (index !== sungLine.current) {
+  useEffect(
+    () =>
+      followLines(lines, (index) => {
         sungLine.current = index;
         setActiveIndex(index);
         follow(true);
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [lines, follow]);
+      }),
+    [lines, follow],
+  );
 
   const handleMeasure = useCallback(
     (index: number, y: number) => {
